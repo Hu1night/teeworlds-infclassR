@@ -73,6 +73,20 @@ public:
 	bool HasWhiteHole() const;
 	void GiveWhiteHole();
 	void RemoveWhiteHole();
+	bool HasAirStrike() const;
+	void GiveAirStrike();
+	void RemoveAirStrike();
+	void OnAirStrikeSpawned();
+	void OnAntiAirMineExploded();
+	void OnSciogistGrenadeExploded(const vec2 &Pos);
+	bool HasElasticHole() const;
+	void GiveElasticHole();
+	void RemoveElasticHole();
+	void OnElasticHoleSpawned();
+	bool HasHealBoom() const;
+	void GiveHealBoom();
+	void RemoveHealBoom();
+	void OnHealBoomSpawned();
 
 	void GiveInvisibility(float Duration, int FromCID);
 	void ResetInvisibility();
@@ -110,6 +124,8 @@ protected:
 	void FireMercenaryBomb(WeaponFireContext *pFireContext);
 	void PlaceScientistMine(WeaponFireContext *pFireContext);
 	void PlaceTurret(WeaponFireContext *pFireContext);
+	void PlaceAntiAirMine(WeaponFireContext *pFireContext);
+	void PlacePoliceShield(WeaponFireContext *pFireContext);
 
 	void OnPoisonGrenadeFired(WeaponFireContext *pFireContext);
 	void OnMedicGrenadeFired(WeaponFireContext *pFireContext);
@@ -147,6 +163,13 @@ private:
 	int m_NinjaLastComboGainTick = 0;
 	icArray<CEntity *, 24> m_apHitObjects;
 	bool m_HasWhiteHole = false;
+	int m_BroadcastAirStrikeReady;
+	bool m_HasAirStrike = false;
+	bool m_HasAntiAirMine = false;
+	bool m_HasElasticHole = false;
+	int m_BroadcastElasticHoleReady = -100;
+	bool m_HasHealBoom = false;
+	int m_BroadcastHealBoomReady = -100;
 	int m_InvisibilityStartTick{};
 	int m_InvisibilityEndTick{};
 

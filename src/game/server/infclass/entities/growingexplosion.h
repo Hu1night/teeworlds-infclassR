@@ -24,6 +24,7 @@ enum class EGrowingExplosionEffect
 	LOVE_INFECTED,
 	BOOM_INFECTED,
 	HEAL_HUMANS,
+	FREEZE_HUMAN,
 };
 
 class CGrowingExplosion : public CIcEntity

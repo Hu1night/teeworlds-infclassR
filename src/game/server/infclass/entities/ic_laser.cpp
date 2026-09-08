@@ -204,6 +204,11 @@ EDamageType CIcLaser::GetDamageType() const
 		return EDamageType::TURRET_LASER;
 	case EInfclassWeapon::ENGINEER_LASER:
 	case EInfclassWeapon::HERO_LASER:
+	case EInfclassWeapon::CATAPULT_PISTOL:
+	case EInfclassWeapon::CATAPULT_LASER:
+	case EInfclassWeapon::SCIOGIST_LASER:
+	case EInfclassWeapon::POLICE_LASER:
+	case EInfclassWeapon::REVIVER_LASER:
 		return EDamageType::LASER;
 
 	default:

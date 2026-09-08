@@ -177,6 +177,9 @@ void CIcCharacter::OnCharacterInInfectionZone()
 		if(m_Invincible >= 2)
 			return;
 
+		if(GetPlayerClass() == EPlayerClass::Magician && HasGrantedInvisibility())
+			return;
+
 		DeathContext Context;
 
 		SDamageContext DamageContext;
@@ -792,6 +795,16 @@ bool CIcCharacter::TakeDamage(const vec2 &Force, float FloatDmg, int From, EDama
 		}
 	}
 
+	if(GetPlayerClass() == EPlayerClass::Police && ActiveWeapon() == WEAPON_HAMMER)
+	{
+		if(Mode == TAKEDAMAGEMODE::INFECTION)
+		{
+			// The Police is immune to infection while holding the hammer (shield)
+			Mode = TAKEDAMAGEMODE::NOINFECTION;
+			Dmg = 10;
+		}
+	}
+
 	if(m_Invincible >= 2)
 	{
 		Mode = TAKEDAMAGEMODE::NOINFECTION;
@@ -804,6 +817,12 @@ bool CIcCharacter::TakeDamage(const vec2 &Force, float FloatDmg, int From, EDama
 			DamageContext.Damage = 0;
 			DamageContext.Force = vec2{};
 		}
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Freezer)
+	{
+		Dmg = Dmg / 2;
+		DamageContext.Damage = Dmg;
 	}
 
 	GetClass()->OnCharacterDamage(&DamageContext);
@@ -1801,8 +1820,18 @@ EInfclassWeapon CIcCharacter::GetInfWeaponId(int WID) const
 			return EInfclassWeapon::JAWS;
 		case EPlayerClass::Slug:
 			return EInfclassWeapon::SLIME;
+		case EPlayerClass::Slime:
+			return EInfclassWeapon::SLIME_HAMMER;
 		case EPlayerClass::Tank:
 			return EInfclassWeapon::STUNNING_HAMMER;
+		case EPlayerClass::Sciogist:
+			return EInfclassWeapon::SCIOGIST_HAMMER;
+		case EPlayerClass::Police:
+			return EInfclassWeapon::POLICE_HAMMER;
+		case EPlayerClass::Reviver:
+			return EInfclassWeapon::REVIVER_HAMMER;
+		case EPlayerClass::Magician:
+			return EInfclassWeapon::MAGICIAN_HAMMER;
 		default:
 			return IsInfectedClass(GetPlayerClass()) ? EInfclassWeapon::INFECTED_HAMMER : EInfclassWeapon::HAMMER;
 		}
@@ -1813,6 +1842,12 @@ EInfclassWeapon CIcCharacter::GetInfWeaponId(int WID) const
 		{
 		case EPlayerClass::Mercenary:
 			return EInfclassWeapon::MERCENARY_GUN;
+		case EPlayerClass::Catapult:
+			return EInfclassWeapon::CATAPULT_PISTOL;
+		case EPlayerClass::Police:
+			return EInfclassWeapon::POLICE_PISTOL;
+		case EPlayerClass::Magician:
+			return EInfclassWeapon::MAGICIAN_PISTOL;
 		default:
 			return EInfclassWeapon::GUN;
 		}
@@ -1832,6 +1867,14 @@ EInfclassWeapon CIcCharacter::GetInfWeaponId(int WID) const
 			return EInfclassWeapon::HERO_SHOTGUN;
 		case EPlayerClass::Biologist:
 			return EInfclassWeapon::RICOCHET_SHOTGUN;
+		case EPlayerClass::Artillery:
+			return EInfclassWeapon::ARTILLERY_SHOTGUN;
+		case EPlayerClass::Sciogist:
+			return EInfclassWeapon::SCIOGIST_SHOTGUN;
+		case EPlayerClass::Reviver:
+			return EInfclassWeapon::REVIVER_PISTOL;
+		case EPlayerClass::Magician:
+			return EInfclassWeapon::MAGICIAN_SHOTGUN;
 		default:
 			return EInfclassWeapon::SHOTGUN;
 		}
@@ -1862,6 +1905,16 @@ EInfclassWeapon CIcCharacter::GetInfWeaponId(int WID) const
 			return EInfclassWeapon::GRENADE;
 		case EPlayerClass::Spitter:
 			return EInfclassWeapon::INFECTED_GRENADE;
+		case EPlayerClass::Artillery:
+			return EInfclassWeapon::ARTILLERY_GRENADE;
+		case EPlayerClass::Sciogist:
+			return EInfclassWeapon::SCIOGIST_GRENADE;
+		case EPlayerClass::Catapult:
+			return EInfclassWeapon::CATAPULT_GRENADE;
+		case EPlayerClass::Reviver:
+			return EInfclassWeapon::REVIVER_GRENADE;
+		case EPlayerClass::Magician:
+			return EInfclassWeapon::MAGICIAN_GRENADE;
 		default:
 			return EInfclassWeapon::GRENADE;
 		}
@@ -1888,6 +1941,16 @@ EInfclassWeapon CIcCharacter::GetInfWeaponId(int WID) const
 			return g_Config.m_InfEnableTranquilizerRifle ? EInfclassWeapon::TRANQUILIZER_RIFLE : EInfclassWeapon::MEDIC_LASER;
 		case EPlayerClass::Mercenary:
 			return EInfclassWeapon::MERCENARY_UPGRADE_LASER;
+		case EPlayerClass::Artillery:
+			return EInfclassWeapon::ARTILLERY_LASER;
+		case EPlayerClass::Sciogist:
+			return EInfclassWeapon::SCIOGIST_LASER;
+		case EPlayerClass::Catapult:
+			return EInfclassWeapon::CATAPULT_LASER;
+		case EPlayerClass::Police:
+			return EInfclassWeapon::POLICE_LASER;
+		case EPlayerClass::Reviver:
+			return EInfclassWeapon::REVIVER_LASER;
 		default:
 			return EInfclassWeapon::LASER;
 		}
@@ -2455,12 +2518,18 @@ bool CIcCharacter::IsVisibleForPlayer(int ClientId) const
 
 bool CIcCharacter::IsInvisible() const
 {
-	return m_IsInvisible;
+	return m_IsInvisible
+		|| HasGrantedInvisibility(); // InfclassCR
 }
 
 bool CIcCharacter::HasGrantedInvisibility() const
 {
 	return Server()->Tick() < m_GrantedInvisibilityUntilTick;
+}
+
+float CIcCharacter::GetGrantedInvisibility() const
+{
+	return (float)(m_GrantedInvisibilityUntilTick - Server()->Tick()) / (float)Server()->TickSpeed();
 }
 
 bool CIcCharacter::IsSolo() const
@@ -2509,6 +2578,9 @@ bool CIcCharacter::HasHallucination() const
 void CIcCharacter::Freeze(float Time, int Player, FREEZEREASON Reason)
 {
 	if(m_IsFrozen && m_FreezeReason == FREEZEREASON_UNDEAD)
+		return;
+
+	if(GetPlayerClass() == EPlayerClass::Freezer)
 		return;
 
 	if(Reason == FREEZEREASON_FLASH)
@@ -2613,7 +2685,8 @@ void CIcCharacter::GiveRandomClassSelectionBonus()
 
 void CIcCharacter::MakeVisible()
 {
-	if(m_IsInvisible)
+	if(m_IsInvisible
+		&& !HasGrantedInvisibility()) // InfclassCR
 	{
 		GameServer()->CreatePlayerSpawn(m_Pos);
 		m_IsInvisible = false;
@@ -3087,6 +3160,23 @@ void CIcCharacter::UpdateTuningParam()
 		pTuningParams->m_HookLength = pTuningParams->m_HookLength * Factor;
 		pTuningParams->m_VelrampStart = pTuningParams->m_VelrampStart * Factor * Factor;
 		pTuningParams->m_VelrampRange = pTuningParams->m_VelrampRange * Factor;
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Nightmare)
+	{
+		pTuningParams->m_Gravity = 0.35f;
+		pTuningParams->m_HookLength = 480.0f;
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Magician && HasGrantedInvisibility())
+	{
+		float Factor = 0.75f;
+		pTuningParams->m_GroundControlSpeed = pTuningParams->m_GroundControlSpeed * (1.0f + 0.5f * Factor);
+		pTuningParams->m_GroundControlAccel = pTuningParams->m_GroundControlAccel * (1.0f + 0.5f * Factor);
+		pTuningParams->m_GroundJumpImpulse = pTuningParams->m_GroundJumpImpulse * (1.0f + 0.35f * Factor);
+		pTuningParams->m_AirJumpImpulse = pTuningParams->m_AirJumpImpulse * (1.0f + 0.35f * Factor);
+		pTuningParams->m_AirControlSpeed = pTuningParams->m_AirControlSpeed * (1.0f + 0.5f * Factor);
+		pTuningParams->m_AirControlAccel = pTuningParams->m_AirControlAccel * (1.0f + 0.5f * Factor);
 	}
 
 	m_pPlayer->OnTuningChanged();

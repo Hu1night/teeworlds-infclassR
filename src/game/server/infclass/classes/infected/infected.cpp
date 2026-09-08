@@ -3,7 +3,9 @@
 #include "game/server/entity.h"
 #include "game/server/gameworld.h"
 #include "game/server/infclass/classes/ic_playerclass.h"
+#include "game/server/infclass/entities/freeze-mine.h"
 #include "game/server/infclass/entities/ic_projectile.h"
+#include "game/server/infclass/entities/slime-entity.h"
 #include "game/server/infclass/entities/slug-slime.h"
 #include "game/server/infclass/entities/turret.h"
 
@@ -197,6 +199,24 @@ bool CInfClassInfected::SetupSkin(const CSkinContext &Context, CWeakSkinInfo *pO
 		pOutput->ColorBody = 16776744;
 		pOutput->ColorFeet = 13168;
 		break;
+	case EPlayerClass::Slime:
+		pOutput->pSkinName = "twinbop";
+		pOutput->UseCustomColor = 1;
+		pOutput->ColorBody = 3866368;
+		pOutput->ColorFeet = 3866368;
+		break;
+	case EPlayerClass::Freezer:
+		pOutput->pSkinName = "cammo";
+		pOutput->UseCustomColor = 1;
+		pOutput->ColorBody = 8257280;
+		pOutput->ColorFeet = 65414;
+		break;
+	case EPlayerClass::Nightmare:
+		pOutput->pSkinName = "ghost";
+		pOutput->UseCustomColor = 1;
+		pOutput->ColorBody = 3866368;
+		pOutput->ColorFeet = 65414;
+		break;
 	default:
 		return false;
 	}
@@ -280,6 +300,9 @@ void CInfClassInfected::OnCharacterPreCoreTick()
 	case EPlayerClass::Spider:
 		SpiderPreCoreTick();
 		break;
+	case EPlayerClass::Nightmare:
+		NightmarePreCoreTick();
+		break;
 	default:
 		break;
 	}
@@ -309,6 +332,20 @@ void CInfClassInfected::OnCharacterTick()
 		const bool HookIsOnTheLimit = m_pCharacter->WebHookLength() > Config()->m_InfSpiderWebHookLength - 48.0f;
 		SetHookOnLimit(HookIsOnTheLimit);
 	}
+	if(GetPlayerClass() == EPlayerClass::Slime)
+	{
+		if(m_ReloadSlimeTick > 0)
+		{
+			m_ReloadSlimeTick--;
+		}
+	}
+	if(GetPlayerClass() == EPlayerClass::Freezer)
+	{
+		if(m_ReslowlyTick > 0)
+		{
+			m_ReslowlyTick--;
+		}
+	}
 }
 
 void CInfClassInfected::OnCharacterTickPaused()
@@ -336,6 +373,14 @@ void CInfClassInfected::OnCharacterPostCoreTick()
 				Rate = 0.5f;
 				Damage = g_Config.m_InfSmokerHookDamage;
 			}
+			else if(GetPlayerClass() == EPlayerClass::Freezer)
+			{
+				Damage = Config()->m_InfFreezerHookDamage;
+			}
+			else if(GetPlayerClass() == EPlayerClass::Nightmare)
+			{
+				Damage = Config()->m_InfNightmareHookDamage;
+			}
 
 			if(m_HookDmgTick + Server()->TickSpeed() * Rate < Server()->Tick())
 			{
@@ -344,6 +389,26 @@ void CInfClassInfected::OnCharacterPostCoreTick()
 				if(HasDrainingHook())
 				{
 					m_pCharacter->Heal(Damage);
+				}
+
+				if(GetPlayerClass() == EPlayerClass::Freezer)
+				{
+					if(!pVictimChar->IsInSlowMotion())
+					{
+						if(pVictimChar->GetPlayerClass() != EPlayerClass::Looper && m_ReslowlyTick == 0)
+						{
+							pVictimChar->SlowMotionEffect(30.0f / 10.0f, GetCid());
+							m_ReslowlyTick = Config()->m_InfFreezerReslowlyTime;
+						}
+						m_pCharacter->ResetHook();
+					}
+				}
+				else if(GetPlayerClass() == EPlayerClass::Nightmare)
+				{
+					if(pVictimChar->IsHuman())
+					{
+						m_pCharacter->Heal(2);
+					}
 				}
 			}
 		}
@@ -469,6 +534,26 @@ void CInfClassInfected::OnCharacterDeath(EDamageType DamageType)
 	}
 }
 
+void CInfClassInfected::CheckFreezeMineAccess()
+{
+	if(GetPlayerClass() != EPlayerClass::Freezer)
+		return;
+
+	if(m_HasFreezeMine)
+		return;
+
+	if(GetPlayer()->GetKills() >= Config()->m_InfFreezeMineMinimalKills)
+	{
+		m_HasFreezeMine = true;
+		GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("You had a freeze mine..."), nullptr);
+	}
+}
+
+void CInfClassInfected::OnFreezeMineExploded()
+{
+	m_HasFreezeMine = false;
+}
+
 void CInfClassInfected::OnHookAttachedPlayer()
 {
 	m_LastSeenTick = Server()->Tick();
@@ -567,6 +652,43 @@ void CInfClassInfected::OnHammerFired(WeaponFireContext *pFireContext)
 		return;
 	}
 
+	if(GetPlayerClass() == EPlayerClass::Slime)
+	{
+		// Slime's hammer throws a slime entity instead of doing a melee attack
+		if(m_ReloadSlimeTick == 0)
+		{
+			vec2 Direction = GetDirection();
+			new CSlimeEntity(GameServer(), GetCid(), GetPos(), Direction);
+			GameServer()->CreateSound(GetPos(), SOUND_GUN_FIRE);
+			m_ReloadSlimeTick = Config()->m_InfSlimeReloadTime;
+			pFireContext->FireAccepted = false;
+			return;
+		}
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Freezer)
+	{
+		// Freezer's hammer places a freeze mine
+		if(m_HasFreezeMine)
+		{
+			for(TEntityPtr<CFreezeMine> pMine = GameWorld()->FindFirst<CFreezeMine>(); pMine; ++pMine)
+			{
+				if(pMine->GetOwner() == GetCid())
+				{
+					GameWorld()->DestroyEntity(pMine);
+				}
+			}
+			new CFreezeMine(GameServer(), GetPos(), GetCid());
+			m_HasFreezeMine = false;
+		}
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Nightmare)
+	{
+		// Nightmare becomes visible when swinging the hammer
+		m_pCharacter->MakeVisible();
+	}
+
 	bool AutoFire = false;
 	bool FullAuto = false;
 
@@ -661,6 +783,12 @@ void CInfClassInfected::OnHammerFired(WeaponFireContext *pFireContext)
 				int Damage = g_pData->m_Weapons.m_Hammer.m_pBase->m_Damage;
 				EDamageType DamageType = EDamageType::INFECTED_HAMMER;
 
+				if(pFireContext->InfClassWeapon == EInfclassWeapon::SLIME_HAMMER)
+				{
+					Damage = Config()->m_InfSlimeDamage;
+					DamageType = EDamageType::SLIME_HAMMER;
+				}
+
 				if(pFireContext->InfClassWeapon == EInfclassWeapon::STUNNING_HAMMER)
 				{
 					const float hForce = Config()->m_InfStunningHammerForce;
@@ -749,6 +877,23 @@ void CInfClassInfected::GiveClassAttributes()
 		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
 		m_pCharacter->SetActiveWeapon(WEAPON_GRENADE);
 		break;
+	case EPlayerClass::Slime:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		m_pCharacter->SetHealthArmor(5, 5);
+		m_ReloadSlimeTick = 0;
+		break;
+	case EPlayerClass::Freezer:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		m_pCharacter->SetHealthArmor(10, 10);
+		m_HasFreezeMine = true;
+		break;
+	case EPlayerClass::Nightmare:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		m_pCharacter->SetHealthArmor(10, 0);
+		break;
 	default:
 		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
 		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
@@ -779,6 +924,14 @@ void CInfClassInfected::BroadcastWeaponState() const
 				_C("Ghoul", "Stomach filled by {percent:FodderInStomach}"),
 				"FodderInStomach", &FodderInStomach,
 				nullptr);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Slime)
+	{
+		if(m_ReloadSlimeTick - 1 == 0)
+		{
+			GameServer()->SendBroadcast_Localization(GetCid(), EBroadcastPriority::WEAPONSTATE,
+				BROADCAST_DURATION_REALTIME, _C("Slime", "Slime entity is ready!"), nullptr);
 		}
 	}
 }
@@ -1015,6 +1168,41 @@ void CInfClassInfected::GhostPreCoreTick()
 	}
 }
 
+void CInfClassInfected::NightmarePreCoreTick()
+{
+	constexpr float InvisibilityCooldown = 9.f;
+	if(Server()->Tick() < m_LastSeenTick + InvisibilityCooldown * Server()->TickSpeed() || m_pCharacter->IsFrozen() || m_pCharacter->IsInSlowMotion())
+	{
+		m_pCharacter->MakeVisible();
+	}
+	else
+	{
+		bool HumanFound = !m_pCharacter->HasGrantedInvisibility() && !m_pCharacter->IsSolo() && HasHumansNearby();
+		if(HumanFound)
+		{
+			m_pCharacter->MakeVisible();
+			m_LastSeenTick = Server()->Tick();
+
+			// Damage and apply nightmare effect to nearby humans
+			for(TEntityPtr<CIcCharacter> p = GameWorld()->FindFirst<CIcCharacter>(); p; ++p)
+			{
+				if(p->IsInfected())
+					continue;
+
+				float Len = distance(p->GetPos(), GetPos());
+				if(Len < p->GetProximityRadius() + 480.0f)
+				{
+					p->TakeDamage(vec2(0.0f, 0.0f), 2, GetCid(), EDamageType::NIGHTMARE);
+				}
+			}
+		}
+		else
+		{
+			m_pCharacter->MakeInvisible();
+		}
+	}
+}
+
 void CInfClassInfected::SpiderPreCoreTick()
 {
 	if(m_pCharacter->IsInLove())
@@ -1050,6 +1238,8 @@ bool CInfClassInfected::HasDrainingHook() const
 	switch(GetPlayerClass())
 	{
 	case EPlayerClass::Smoker:
+	case EPlayerClass::Bat:
+	case EPlayerClass::Nightmare:
 		return true;
 	default:
 		return false;
@@ -1217,6 +1407,18 @@ void CInfClassInfected::PrepareToDie(DeathContext *pContext)
 		m_pCharacter->SetHealthArmor(0, 0);
 		pContext->RefuseToDie = true;
 		return;
+	}
+
+	if(GetPlayerClass() == EPlayerClass::Freezer)
+	{
+		CIcCharacter *pKillerChar = GameController()->GetCharacter(pContext->Killer);
+		if(pKillerChar)
+		{
+			pKillerChar->SlowMotionEffect(3.0f, GetCid());
+		}
+		GameServer()->SendBroadcast_Localization(-1, EBroadcastPriority::GAMEANNOUNCE, BROADCAST_DURATION_GAMEANNOUNCE,
+			_("The freezer is dead"), nullptr);
+		GameServer()->CreateSoundGlobal(SOUND_CTF_RETURN);
 	}
 
 	// Start counting down, delay killer message for later

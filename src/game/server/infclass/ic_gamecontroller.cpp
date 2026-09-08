@@ -1447,6 +1447,9 @@ bool CIcGameController::IsDefenderClass(EPlayerClass PlayerClass)
 	case EPlayerClass::Scientist:
 	case EPlayerClass::Biologist:
 	case EPlayerClass::Looper:
+	case EPlayerClass::Sciogist:
+	case EPlayerClass::Catapult:
+	case EPlayerClass::Police:
 		return true;
 	default:
 		return false;
@@ -1460,6 +1463,9 @@ bool CIcGameController::IsSupportClass(EPlayerClass PlayerClass)
 	case EPlayerClass::Ninja:
 	case EPlayerClass::Mercenary:
 	case EPlayerClass::Sniper:
+	case EPlayerClass::Artillery:
+	case EPlayerClass::Magician:
+	case EPlayerClass::Doctor:
 		return true;
 	default:
 		return false;
@@ -1546,6 +1552,20 @@ const char *CIcGameController::GetClassPluralName(EPlayerClass PlayerClass)
 		return "biologists";
 	case EPlayerClass::Looper:
 		return "loopers";
+	case EPlayerClass::Artillery:
+		return "artillery";
+	case EPlayerClass::Sciogist:
+		return "sciogists";
+	case EPlayerClass::Catapult:
+		return "catapults";
+	case EPlayerClass::Police:
+		return "polices";
+	case EPlayerClass::Reviver:
+		return "revivers";
+	case EPlayerClass::Magician:
+		return "magicians";
+	case EPlayerClass::Doctor:
+		return "doctor";
 
 	case EPlayerClass::Smoker:
 		return "smokers";
@@ -1573,6 +1593,12 @@ const char *CIcGameController::GetClassPluralName(EPlayerClass PlayerClass)
 		return "tanks";
 	case EPlayerClass::Spitter:
 		return "spitters";
+	case EPlayerClass::Slime:
+		return "slimes";
+	case EPlayerClass::Freezer:
+		return "freezers";
+	case EPlayerClass::Nightmare:
+		return "nightmares";
 
 	case EPlayerClass::Invalid:
 	case EPlayerClass::None:
@@ -1606,6 +1632,20 @@ const char *CIcGameController::GetClassDisplayName(EPlayerClass PlayerClass, con
 		return _("Biologist");
 	case EPlayerClass::Looper:
 		return _("Looper");
+	case EPlayerClass::Artillery:
+		return _("Artillery");
+	case EPlayerClass::Sciogist:
+		return _("Sciogist");
+	case EPlayerClass::Catapult:
+		return _("Catapult");
+	case EPlayerClass::Police:
+		return _("Police");
+	case EPlayerClass::Reviver:
+		return _("Reviver");
+	case EPlayerClass::Magician:
+		return _("Magician");
+	case EPlayerClass::Doctor:
+		return _("Doctor");
 
 	case EPlayerClass::Smoker:
 		return _("Smoker");
@@ -1633,6 +1673,12 @@ const char *CIcGameController::GetClassDisplayName(EPlayerClass PlayerClass, con
 		return _("Tank");
 	case EPlayerClass::Spitter:
 		return _("Spitter");
+	case EPlayerClass::Slime:
+		return _("Slimes");
+	case EPlayerClass::Freezer:
+		return _("Freezers");
+	case EPlayerClass::Nightmare:
+		return _("Nightmares");
 
 	case EPlayerClass::Invalid:
 	case EPlayerClass::None:
@@ -1673,6 +1719,12 @@ const char *CIcGameController::GetClassDisplayNameForKilledBy(EPlayerClass Playe
 		return Article == ETextArticle::Indefinite ? _("a Tank") : _("the Tank");
 	case EPlayerClass::Spitter:
 		return Article == ETextArticle::Indefinite ? _("a Spitter") : _("the Spitter");
+	case EPlayerClass::Slime:
+		return Article == ETextArticle::Indefinite ? _("a Slime") : _("the Slime");
+	case EPlayerClass::Freezer:
+		return Article == ETextArticle::Indefinite ? _("a Freezer") : _("the Freezer");
+	case EPlayerClass::Nightmare:
+		return Article == ETextArticle::Indefinite ? _("a Nightmare") : _("the Nightmare");
 
 	default:
 		return "Unknown";
@@ -1712,6 +1764,20 @@ const char *CIcGameController::GetClassPluralDisplayName(EPlayerClass PlayerClas
 		return _("Biologists");
 	case EPlayerClass::Looper:
 		return _("Loopers");
+	case EPlayerClass::Artillery:
+		return _("Artilleries");
+	case EPlayerClass::Sciogist:
+		return _("Sciogists");
+	case EPlayerClass::Catapult:
+		return _("Catapults");
+	case EPlayerClass::Police:
+		return _("Polices");
+	case EPlayerClass::Reviver:
+		return _("Revivers");
+	case EPlayerClass::Magician:
+		return _("Magicians");
+	case EPlayerClass::Doctor:
+		return _("Doctor");
 
 	case EPlayerClass::Smoker:
 		return _("Smokers");
@@ -1740,6 +1806,12 @@ const char *CIcGameController::GetClassPluralDisplayName(EPlayerClass PlayerClas
 		return _("Tanks");
 	case EPlayerClass::Spitter:
 		return _("Spitters");
+	case EPlayerClass::Slime:
+		return _("Slimes");
+	case EPlayerClass::Freezer:
+		return _("Freezers");
+	case EPlayerClass::Nightmare:
+		return _("Nightmares");
 
 	case EPlayerClass::Invalid:
 	case EPlayerClass::None:
@@ -1775,6 +1847,20 @@ EPlayerClass CIcGameController::MenuClassToPlayerClass(int MenuClass)
 		return EPlayerClass::Biologist;
 	case CMapConverter::MENUCLASS_LOOPER:
 		return EPlayerClass::Looper;
+	case CMapConverter::MENUCLASS_ARTILLERY:
+		return EPlayerClass::Artillery;
+	case CMapConverter::MENUCLASS_SCIOGIST:
+		return EPlayerClass::Sciogist;
+	case CMapConverter::MENUCLASS_CATAPULT:
+		return EPlayerClass::Catapult;
+	case CMapConverter::MENUCLASS_POLICE:
+		return EPlayerClass::Police;
+	case CMapConverter::MENUCLASS_REVIVER:
+		return EPlayerClass::Reviver;
+	case CMapConverter::MENUCLASS_MAGICIAN:
+		return EPlayerClass::Magician;
+	//case CMapConverter::MENUCLASS_DOCTOR:
+	//	return EPlayerClass::Doctor;
 	default:
 		return EPlayerClass::Invalid;
 	}
@@ -4584,7 +4670,16 @@ void CIcGameController::SendKillMessage(int Victim, const DeathContext &Context)
 		CIcPlayer *pVictim = GetPlayer(Victim);
 		CIcPlayer *pAssistant = GetPlayer(Assistant);
 		if(pKiller && (pKiller != pVictim))
+		{
 			pKiller->OnKill();
+			CIcCharacter *pKillerChar = pKiller->GetCharacter();
+			if(pKillerChar && pKillerChar->GetClass())
+			{
+				CInfClassInfected *pInfected = CInfClassInfected::GetInstance(pKillerChar);
+				if(pInfected)
+					pInfected->CheckFreezeMineAccess();
+			}
+		}
 		if(pVictim)
 			pVictim->OnDeath();
 		if(pAssistant && (pAssistant != pVictim))
@@ -6139,6 +6234,20 @@ bool CIcGameController::WhiteHoleEnabled() const
 	return Config()->m_InfWhiteHoleProbability > 0;
 }
 
+bool CIcGameController::AirstrikeEnabled() const
+{
+	if(GetRoundType() == ERoundType::Survival)
+		return true;
+
+	if(GetRoundType() == ERoundType::Fast)
+		return false;
+
+	if(Server()->GetActivePlayerCount() < static_cast<uint32_t>(Config()->m_InfMinPlayersForAirStrike))
+		return false;
+
+	return Config()->m_InfAirStrikeProbability > 0;
+}
+
 float CIcGameController::GetWhiteHoleLifeSpan() const
 {
 	if(GetRoundType() == ERoundType::Survival)
@@ -7176,6 +7285,39 @@ bool CIcGameController::GetClassHelpPage(dynamic_string *pOutput, const char *pL
 							 " low-range laser rifle with a high fire rate."));
 		AddLine(_C("Looper", "They can also jump two times in the air."));
 		break;
+	case EPlayerClass::Artillery:
+		AddLine(_C("Artillery", "The Artillery has a laser to call in an airstrike of grenades on the infected.")); // InfclassCR
+		AddLine(_C("Artillery", "Killing infected has a chance to grant an airstrike, use the laser rifle to call it in and clear out the infected."));
+		AddLine(_C("Artillery", "They also have a strong knock-back shotgun and grenades that fly in a straight line, especially useful in defensive positions."));
+		break;
+	case EPlayerClass::Sciogist:
+		AddLine(_C("Sciogist", "The Sciogist can pose floating anti-airmines with the hammer."));
+		AddLine(_C("Sciogist", "Mine is limited to 1 per player at the same time."));
+		AddLine(_C("Sciogist", "He also has grenades that fire 3 projectiles, and a shotgun with bouncing bullets."));
+		AddLine(_C("Sciogist", "Additionally he can place elastic holes with the grenades that explode and damage anything."));
+		break;
+	case EPlayerClass::Catapult:
+		AddLine(_C("Catapult", "The Catapult can use elastic grenades."));
+		AddLine(_C("Catapult", "He also has a laser-rifle that can fire an elastic entity."));
+		AddLine(_C("Catapult", "It will bounce back and explode, repeating the loop until it disappears."));
+		AddLine(_C("Catapult", "If the elastic entity disappears it will create many lasers and explode."));
+		break;
+	case EPlayerClass::Police:
+		AddLine(_C("Police", "The Police can use the hammer to set a shield."));
+		AddLine(_C("Police", "He also has a laser-rifle that can freeze zombies."));
+		AddLine(_C("Police", "And he has a gun with very high damage, but the ammo is scarce."));
+		break;
+	case EPlayerClass::Reviver:
+		AddLine(_C("Reviver", "The Reviver can protect humans with the hammer by giving them health, but can't heal heroes and medics."));
+		AddLine(_C("Reviver", "He also has a laser-rifle that can freeze zombies."));
+		AddLine(_C("Reviver", "And he has grenades that hinder infected from harming and make them slower."));
+		break;
+	case EPlayerClass::Magician:
+		AddLine(_C("Magician", "The Magician has a strong hammer, explosive gun projectiles and a powerful single-shot shotgun."));
+		AddLine(_C("Magician", "His grenade teleports him and grants temporary invisibility."));
+		break;
+	case EPlayerClass::Doctor:
+		break;
 	case EPlayerClass::Smoker:
 		AddLine(_C("Smoker", "Smoker has a powerful hook that hurts humans and sucks their blood,"
 							 " restoring the Smoker's health."));
@@ -7251,6 +7393,24 @@ bool CIcGameController::GetClassHelpPage(dynamic_string *pOutput, const char *pL
 		AddLine(_C("Spitter", "The Spitter has a grenade launcher that can shoot slime."));
 		AddLine(_C("Spitter", "The slime heals the infected and deals damage to humans."));
 		break;
+	case EPlayerClass::Slime:
+		AddLine(_C("Slime", "The Slime can spit slime projectiles that leave toxic puddles on the ground."));
+		AddLine(_C("Slime", "The slime heals the infected and deals damage to humans."));
+		AddLine(_C("Slime", "Slime can infect humans and heal the infected with the hammer."));
+		AddLine(_C("Slime", "It can also inflict 1 damage point per second by hooking humans."));
+		break;
+	case EPlayerClass::Freezer:
+		AddLine(_C("Freezer", "The Freezer can place freeze mines with the hammer that freeze humans on contact."));
+		AddLine(_C("Freezer", "It takes reduced damage and is immune to freezing."));
+		AddLine(_C("Freezer", "Its hook slows down humans and deals damage."));
+		AddLine(_C("Freezer", "When it dies, the killer gets slowed down."));
+		break;
+	case EPlayerClass::Nightmare:
+		AddLine(_C("Nightmare", "The Nightmare is invisible to humans until it gets close to them."));
+		AddLine(_C("Nightmare", "When revealed, it deals damage and a nightmare effect to nearby humans."));
+		AddLine(_C("Nightmare", "It has a long hook and low gravity."));
+		AddLine(_C("Nightmare", "It can also inflict 1 damage point per second by hooking humans."));
+		break;
 	}
 
 	return true;
@@ -7275,6 +7435,8 @@ void CIcGameController::SnapMapMenu(int SnappingClient, CNetObj_GameInfo *pGameI
 		int Medic = 0;
 		int Hero = 0;
 		int Support = 0;
+		int Reviver = 0;
+		int Sciogist = 0;
 
 		CIcPlayerIterator<PLAYERITER_INGAME> Iter(GameServer()->m_apPlayers);
 		while(Iter.Next())
@@ -7284,13 +7446,16 @@ void CIcGameController::SnapMapMenu(int SnappingClient, CNetObj_GameInfo *pGameI
 			case EPlayerClass::Ninja:
 			case EPlayerClass::Mercenary:
 			case EPlayerClass::Sniper:
+			case EPlayerClass::Magician:
 				Support++;
 				break;
 			case EPlayerClass::Engineer:
 			case EPlayerClass::Soldier:
 			case EPlayerClass::Scientist:
 			case EPlayerClass::Biologist:
+			case EPlayerClass::Sciogist:
 				Defender++;
+				Sciogist++;
 				break;
 			case EPlayerClass::Medic:
 				Medic++;
@@ -7299,7 +7464,13 @@ void CIcGameController::SnapMapMenu(int SnappingClient, CNetObj_GameInfo *pGameI
 				Hero++;
 				break;
 			case EPlayerClass::Looper:
+			case EPlayerClass::Artillery:
+			case EPlayerClass::Catapult:
+			case EPlayerClass::Police:
 				Defender++;
+				break;
+			case EPlayerClass::Reviver:
+				Reviver++;
 				break;
 			default:
 				break;
@@ -7314,6 +7485,10 @@ void CIcGameController::SnapMapMenu(int SnappingClient, CNetObj_GameInfo *pGameI
 			ClassMask |= CMapConverter::MASK_HERO;
 		if(Support < Config()->m_InfSupportLimit)
 			ClassMask |= CMapConverter::MASK_SUPPORT;
+		if(Sciogist < Config()->m_InfSciogistLimit)
+			ClassMask |= CMapConverter::MASK_SCIOGIST;
+		if(Reviver < Config()->m_InfReviverLimit)
+			ClassMask |= CMapConverter::MASK_REVIVER;
 	}
 
 	const int Item = pPlayer->m_MapMenuItem;
@@ -7402,6 +7577,10 @@ void CIcGameController::RewardTheKillers(CIcCharacter *pVictim, const DeathConte
 			case EPlayerClass::Undead:
 				ScoreEvent = EScoreEvent::KILL_UNDEAD;
 				GameServer()->SendChatTarget_Localization(pKiller->GetCid(), CHATCATEGORY_SCORE, _("You have killed an undead! +5 points"), nullptr);
+				break;
+			case EPlayerClass::Freezer:
+				ScoreEvent = EScoreEvent::KILL_FREEZER;
+				GameServer()->SendChatTarget_Localization(pKiller->GetCid(), CHATCATEGORY_SCORE, _("You have killed a freezer, +3 points"), nullptr);
 				break;
 			default:
 				break;
@@ -8268,6 +8447,10 @@ EPlayerClass CIcGameController::ChooseInfectedClass(const CIcPlayer *pPlayer) co
 			if((nbInfected <= 2) || nbClass[static_cast<int>(PlayerClass)] > 0)
 				ClassProbability = 0;
 			break;
+		case EPlayerClass::Freezer:
+			if((nbInfected <= 5) || nbClass[static_cast<int>(PlayerClass)] > 0)
+				ClassProbability = 0;
+			break;
 		default:
 			break;
 		}
@@ -8358,6 +8541,26 @@ void CIcGameController::InitWeapons()
 	SetWeaponForce(EInfclassWeapon::MERCENARY_UPGRADE_LASER, 0);
 	SetWeaponForce(EInfclassWeapon::BLINDING_LASER, GetWeaponForce(EInfclassWeapon::LASER));
 	SetWeaponForce(EInfclassWeapon::TRANQUILIZER_RIFLE, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::ARTILLERY_SHOTGUN, 7);
+	SetWeaponForce(EInfclassWeapon::ARTILLERY_GRENADE, GetWeaponForce(EInfclassWeapon::GRENADE));
+	SetWeaponForce(EInfclassWeapon::ARTILLERY_LASER, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::SCIOGIST_GRENADE, GetWeaponForce(EInfclassWeapon::GRENADE));
+	SetWeaponForce(EInfclassWeapon::SCIOGIST_SHOTGUN, 10);
+	SetWeaponForce(EInfclassWeapon::SCIOGIST_LASER, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::CATAPULT_PISTOL, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::CATAPULT_GRENADE, GetWeaponForce(EInfclassWeapon::GRENADE));
+	SetWeaponForce(EInfclassWeapon::CATAPULT_LASER, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::POLICE_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
+	SetWeaponForce(EInfclassWeapon::POLICE_PISTOL, GetWeaponForce(EInfclassWeapon::SHOTGUN));
+	SetWeaponForce(EInfclassWeapon::POLICE_LASER, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::REVIVER_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
+	SetWeaponForce(EInfclassWeapon::REVIVER_PISTOL, GetWeaponForce(EInfclassWeapon::SHOTGUN));
+	SetWeaponForce(EInfclassWeapon::REVIVER_GRENADE, GetWeaponForce(EInfclassWeapon::GRENADE));
+	SetWeaponForce(EInfclassWeapon::REVIVER_LASER, GetWeaponForce(EInfclassWeapon::LASER));
+	SetWeaponForce(EInfclassWeapon::MAGICIAN_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
+	SetWeaponForce(EInfclassWeapon::MAGICIAN_PISTOL, 1);
+	SetWeaponForce(EInfclassWeapon::MAGICIAN_SHOTGUN, 8);
+	SetWeaponForce(EInfclassWeapon::MAGICIAN_GRENADE, GetWeaponForce(EInfclassWeapon::GRENADE));
 
 	SetFireDelay(EInfclassWeapon::NONE, 0);
 	SetFireDelay(EInfclassWeapon::HAMMER, 125);
@@ -8390,6 +8593,27 @@ void CIcGameController::InitWeapons()
 	SetFireDelay(EInfclassWeapon::MERCENARY_UPGRADE_LASER, 200);
 	SetFireDelay(EInfclassWeapon::BLINDING_LASER, GetFireDelay(EInfclassWeapon::LASER));
 	SetFireDelay(EInfclassWeapon::TRANQUILIZER_RIFLE, GetFireDelay(EInfclassWeapon::LASER));
+	SetFireDelay(EInfclassWeapon::ARTILLERY_SHOTGUN, 500);
+	SetFireDelay(EInfclassWeapon::ARTILLERY_GRENADE, 400);
+	SetFireDelay(EInfclassWeapon::ARTILLERY_LASER, 500);
+	SetFireDelay(EInfclassWeapon::SCIOGIST_HAMMER, 0);
+	SetFireDelay(EInfclassWeapon::SCIOGIST_GRENADE, 500);
+	SetFireDelay(EInfclassWeapon::SCIOGIST_SHOTGUN, 250);
+	SetFireDelay(EInfclassWeapon::SCIOGIST_LASER, 250);
+	SetFireDelay(EInfclassWeapon::CATAPULT_PISTOL, 300);
+	SetFireDelay(EInfclassWeapon::CATAPULT_GRENADE, 500);
+	SetFireDelay(EInfclassWeapon::CATAPULT_LASER, 275);
+	SetFireDelay(EInfclassWeapon::POLICE_HAMMER, 0);
+	SetFireDelay(EInfclassWeapon::POLICE_PISTOL, 300);
+	SetFireDelay(EInfclassWeapon::POLICE_LASER, 250);
+	SetFireDelay(EInfclassWeapon::REVIVER_HAMMER, GetFireDelay(EInfclassWeapon::HAMMER));
+	SetFireDelay(EInfclassWeapon::REVIVER_PISTOL, 250);
+	SetFireDelay(EInfclassWeapon::REVIVER_GRENADE, 500);
+	SetFireDelay(EInfclassWeapon::REVIVER_LASER, 500);
+	SetFireDelay(EInfclassWeapon::MAGICIAN_HAMMER, GetFireDelay(EInfclassWeapon::HAMMER));
+	SetFireDelay(EInfclassWeapon::MAGICIAN_PISTOL, 500);
+	SetFireDelay(EInfclassWeapon::MAGICIAN_SHOTGUN, 300);
+	SetFireDelay(EInfclassWeapon::MAGICIAN_GRENADE, 500);
 
 	SetAmmoRegenTime(EInfclassWeapon::NONE, 0);
 	SetAmmoRegenTime(EInfclassWeapon::HAMMER, 0);
@@ -8423,6 +8647,27 @@ void CIcGameController::InitWeapons()
 	SetAmmoRegenTime(EInfclassWeapon::LOOPER_GRENADE, 5000);
 	SetAmmoRegenTime(EInfclassWeapon::BLINDING_LASER, 10000);
 	SetAmmoRegenTime(EInfclassWeapon::TRANQUILIZER_RIFLE, 1000);
+	SetAmmoRegenTime(EInfclassWeapon::ARTILLERY_SHOTGUN, 1500);
+	SetAmmoRegenTime(EInfclassWeapon::ARTILLERY_GRENADE, 2500);
+	SetAmmoRegenTime(EInfclassWeapon::ARTILLERY_LASER, 5000);
+	SetAmmoRegenTime(EInfclassWeapon::SCIOGIST_HAMMER, 0);
+	SetAmmoRegenTime(EInfclassWeapon::SCIOGIST_SHOTGUN, 600);
+	SetAmmoRegenTime(EInfclassWeapon::SCIOGIST_GRENADE, 5000);
+	SetAmmoRegenTime(EInfclassWeapon::SCIOGIST_LASER, 750);
+	SetAmmoRegenTime(EInfclassWeapon::CATAPULT_PISTOL, 1500);
+	SetAmmoRegenTime(EInfclassWeapon::CATAPULT_GRENADE, 750);
+	SetAmmoRegenTime(EInfclassWeapon::CATAPULT_LASER, 1500);
+	SetAmmoRegenTime(EInfclassWeapon::POLICE_HAMMER, 0);
+	SetAmmoRegenTime(EInfclassWeapon::POLICE_PISTOL, 4000);
+	SetAmmoRegenTime(EInfclassWeapon::POLICE_LASER, 1500);
+	SetAmmoRegenTime(EInfclassWeapon::REVIVER_HAMMER, 0);
+	SetAmmoRegenTime(EInfclassWeapon::REVIVER_PISTOL, 1000);
+	SetAmmoRegenTime(EInfclassWeapon::REVIVER_GRENADE, 3000);
+	SetAmmoRegenTime(EInfclassWeapon::REVIVER_LASER, 1250);
+	SetAmmoRegenTime(EInfclassWeapon::MAGICIAN_HAMMER, 0);
+	SetAmmoRegenTime(EInfclassWeapon::MAGICIAN_PISTOL, 2500);
+	SetAmmoRegenTime(EInfclassWeapon::MAGICIAN_SHOTGUN, 750);
+	SetAmmoRegenTime(EInfclassWeapon::MAGICIAN_GRENADE, 40000);
 
 	SetMaxAmmo(EInfclassWeapon::NONE, -1);
 	SetMaxAmmo(EInfclassWeapon::HAMMER, -1);
@@ -8455,10 +8700,32 @@ void CIcGameController::InitWeapons()
 	SetMaxAmmo(EInfclassWeapon::LOOPER_GRENADE, 10);
 	SetMaxAmmo(EInfclassWeapon::BLINDING_LASER, 10);
 	SetMaxAmmo(EInfclassWeapon::TRANQUILIZER_RIFLE, 10);
+	SetMaxAmmo(EInfclassWeapon::ARTILLERY_SHOTGUN, 10);
+	SetMaxAmmo(EInfclassWeapon::ARTILLERY_GRENADE, 8);
+	SetMaxAmmo(EInfclassWeapon::ARTILLERY_LASER, 5);
+	SetMaxAmmo(EInfclassWeapon::SCIOGIST_HAMMER, -1);
+	SetMaxAmmo(EInfclassWeapon::SCIOGIST_SHOTGUN, 10);
+	SetMaxAmmo(EInfclassWeapon::SCIOGIST_GRENADE, 3);
+	SetMaxAmmo(EInfclassWeapon::SCIOGIST_LASER, 8);
+	SetMaxAmmo(EInfclassWeapon::CATAPULT_PISTOL, 5);
+	SetMaxAmmo(EInfclassWeapon::CATAPULT_GRENADE, 6);
+	SetMaxAmmo(EInfclassWeapon::CATAPULT_LASER, 10);
+	SetMaxAmmo(EInfclassWeapon::POLICE_HAMMER, -1);
+	SetMaxAmmo(EInfclassWeapon::POLICE_PISTOL, 1);
+	SetMaxAmmo(EInfclassWeapon::POLICE_LASER, 5);
+	SetMaxAmmo(EInfclassWeapon::REVIVER_HAMMER, -1);
+	SetMaxAmmo(EInfclassWeapon::REVIVER_PISTOL, 8);
+	SetMaxAmmo(EInfclassWeapon::REVIVER_GRENADE, 4);
+	SetMaxAmmo(EInfclassWeapon::REVIVER_LASER, 4);
+	SetMaxAmmo(EInfclassWeapon::MAGICIAN_HAMMER, -1);
+	SetMaxAmmo(EInfclassWeapon::MAGICIAN_PISTOL, 5);
+	SetMaxAmmo(EInfclassWeapon::MAGICIAN_SHOTGUN, 10);
+	SetMaxAmmo(EInfclassWeapon::MAGICIAN_GRENADE, 1);
 
 	// Infected weapons
 	SetWeaponForce(EInfclassWeapon::JAWS, GetWeaponForce(EInfclassWeapon::HAMMER));
 	SetWeaponForce(EInfclassWeapon::SLIME, GetWeaponForce(EInfclassWeapon::HAMMER));
+	SetWeaponForce(EInfclassWeapon::SLIME_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
 	SetWeaponForce(EInfclassWeapon::INFECTED_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
 	SetWeaponForce(EInfclassWeapon::STUNNING_HAMMER, GetWeaponForce(EInfclassWeapon::HAMMER));
 	SetWeaponForce(EInfclassWeapon::BOOMER_EXPLOSION, 52);
@@ -8466,6 +8733,7 @@ void CIcGameController::InitWeapons()
 
 	SetFireDelay(EInfclassWeapon::JAWS, GetFireDelay(EInfclassWeapon::HAMMER));
 	SetFireDelay(EInfclassWeapon::SLIME, GetFireDelay(EInfclassWeapon::HAMMER));
+	SetFireDelay(EInfclassWeapon::SLIME_HAMMER, GetFireDelay(EInfclassWeapon::HAMMER));
 	SetFireDelay(EInfclassWeapon::INFECTED_HAMMER, GetFireDelay(EInfclassWeapon::HAMMER));
 	SetFireDelay(EInfclassWeapon::STUNNING_HAMMER, GetFireDelay(EInfclassWeapon::HAMMER));
 	SetFireDelay(EInfclassWeapon::BOOMER_EXPLOSION, GetFireDelay(EInfclassWeapon::HAMMER));
@@ -8473,6 +8741,7 @@ void CIcGameController::InitWeapons()
 
 	SetAmmoRegenTime(EInfclassWeapon::JAWS, 0);
 	SetAmmoRegenTime(EInfclassWeapon::SLIME, 0);
+	SetAmmoRegenTime(EInfclassWeapon::SLIME_HAMMER, 0);
 	SetAmmoRegenTime(EInfclassWeapon::INFECTED_HAMMER, 0);
 	SetAmmoRegenTime(EInfclassWeapon::STUNNING_HAMMER, 0);
 	SetAmmoRegenTime(EInfclassWeapon::BOOMER_EXPLOSION, 0);
@@ -8480,6 +8749,7 @@ void CIcGameController::InitWeapons()
 
 	SetMaxAmmo(EInfclassWeapon::JAWS, -1);
 	SetMaxAmmo(EInfclassWeapon::SLIME, -1);
+	SetMaxAmmo(EInfclassWeapon::SLIME_HAMMER, -1);
 	SetMaxAmmo(EInfclassWeapon::INFECTED_HAMMER, -1);
 	SetMaxAmmo(EInfclassWeapon::STUNNING_HAMMER, -1);
 	SetMaxAmmo(EInfclassWeapon::BOOMER_EXPLOSION, -1);
@@ -8532,6 +8802,18 @@ bool CIcGameController::GetPlayerClassEnabled(EPlayerClass PlayerClass) const
 		return Config()->m_InfEnableSniper;
 	case EPlayerClass::Looper:
 		return Config()->m_InfEnableLooper;
+	case EPlayerClass::Artillery:
+		return Config()->m_InfEnableArtillery;
+	case EPlayerClass::Sciogist:
+		return Config()->m_InfEnableSciogist;
+	case EPlayerClass::Catapult:
+		return Config()->m_InfEnableCatapult;
+	case EPlayerClass::Police:
+		return Config()->m_InfEnablePolice;
+	case EPlayerClass::Reviver:
+		return Config()->m_InfEnableReviver;
+	case EPlayerClass::Magician:
+		return Config()->m_InfEnableMagician;
 	default:
 		break;
 	}
@@ -8602,6 +8884,15 @@ bool CIcGameController::SetPlayerClassProbability(EPlayerClass PlayerClass, int 
 	case EPlayerClass::Undead:
 		Config()->m_InfProbaUndead = Probability;
 		break;
+	case EPlayerClass::Slime:
+		Config()->m_InfProbaSlime = Probability;
+		break;
+	case EPlayerClass::Freezer:
+		Config()->m_InfProbaFreezer = Probability;
+		break;
+	case EPlayerClass::Nightmare:
+		Config()->m_InfProbaNightmare = Probability;
+		break;
 	case EPlayerClass::Tank:
 	case EPlayerClass::Spitter:
 		return false;
@@ -8636,6 +8927,10 @@ uint32_t CIcGameController::GetClassPlayerLimit(EPlayerClass PlayerClass) const
 		return Config()->m_InfHeroLimit;
 	case EPlayerClass::Witch:
 		return Config()->m_InfWitchLimit;
+	case EPlayerClass::Sciogist:
+		return Config()->m_InfSciogistLimit;
+	case EPlayerClass::Reviver:
+		return Config()->m_InfReviverLimit;
 	default:
 		return Config()->m_SvMaxClients;
 	}
@@ -8672,6 +8967,12 @@ int CIcGameController::GetPlayerClassProbability(EPlayerClass PlayerClass) const
 		return Config()->m_InfProbaWitch;
 	case EPlayerClass::Undead:
 		return Config()->m_InfProbaUndead;
+	case EPlayerClass::Slime:
+		return Config()->m_InfProbaSlime;
+	case EPlayerClass::Freezer:
+		return Config()->m_InfProbaFreezer;
+	case EPlayerClass::Nightmare:
+		return Config()->m_InfProbaNightmare;
 	case EPlayerClass::Tank:
 	case EPlayerClass::Spitter:
 		return 0;
@@ -9055,6 +9356,48 @@ void CIcGameController::SendSkin7(int ClientId, int To)
 		Msg.m_apSkinPartNames[1] = "twintri";
 		Msg.m_aSkinPartColors[1] = 4280868579;
 		break;
+	case EPlayerClass::Artillery:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Sciogist:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Catapult:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Police:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Reviver:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Magician:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Doctor:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
 	case EPlayerClass::Looper:
 		Msg.m_apSkinPartNames[0] = "kitty";
 		Msg.m_aSkinPartColors[0] = 4587699;
@@ -9138,6 +9481,24 @@ void CIcGameController::SendSkin7(int ClientId, int To)
 		Msg.m_aSkinPartColors[1] = 4282053228;
 		Msg.m_apSkinPartNames[1] = "whisker";
 		Msg.m_aSkinPartColors[4] = 6387018;
+		break;
+	case EPlayerClass::Slime:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Freezer:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
+		break;
+	case EPlayerClass::Nightmare:
+		Msg.m_apSkinPartNames[0] = "standard";
+		Msg.m_aSkinPartColors[0] = 3447932;
+		Msg.m_apSkinPartNames[1] = "twintri";
+		Msg.m_aSkinPartColors[1] = 4280868579;
 		break;
 
 	default:

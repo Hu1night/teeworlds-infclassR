@@ -184,6 +184,7 @@ public:
 	bool IsVisibleForPlayer(int ClientId) const;
 	bool IsInvisible() const;
 	bool HasGrantedInvisibility() const;
+	float GetGrantedInvisibility() const;
 	bool IsSolo() const;
 	bool IsReflectingProjectiles() const;
 	bool IsDeepDefenceRequested() const;

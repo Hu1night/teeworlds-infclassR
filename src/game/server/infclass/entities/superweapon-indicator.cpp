@@ -90,7 +90,14 @@ void CSuperWeaponIndicator::Tick()
 		else
 		{
 			m_IsWarmingUp = false;
-			pHuman->GiveWhiteHole();
+			if(pHuman->GetPlayerClass() == EPlayerClass::Scientist)
+				pHuman->GiveWhiteHole();
+			else if(pHuman->GetPlayerClass() == EPlayerClass::Artillery)
+				pHuman->GiveAirStrike();
+			else if(pHuman->GetPlayerClass() == EPlayerClass::Sciogist)
+				pHuman->GiveElasticHole();
+			else if(pHuman->GetPlayerClass() == EPlayerClass::Reviver)
+				pHuman->GiveHealBoom();
 		}
 	}
 }

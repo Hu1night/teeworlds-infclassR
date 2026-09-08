@@ -1122,6 +1122,10 @@ int CMapConverter::Finalize()
 						ClassMask = MASK_MEDIC;
 					else if(PlayerClass == EPlayerClass::Hero)
 						ClassMask = MASK_HERO;
+					else if(PlayerClass == EPlayerClass::Sciogist)
+						ClassMask = MASK_SCIOGIST;
+					else if(PlayerClass == EPlayerClass::Reviver)
+						ClassMask = MASK_REVIVER;
 					else
 						ClassMask = MASK_DEFENDER; // For some reason the random class is also defender
 

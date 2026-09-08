@@ -328,6 +328,18 @@ void CGrowingExplosion::Tick()
 					m_Hit[p->GetCid()] = true;
 					break;
 				}
+				case EGrowingExplosionEffect::FREEZE_HUMAN:
+				{
+					if(!p->IsHuman())
+					{
+						continue;
+					}
+
+					p->Freeze(4.0f, GetOwner(), FREEZEREASON_FLASH);
+					GameServer()->SendEmoticon(p->GetCid(), EMOTICON_QUESTION);
+					m_Hit[p->GetCid()] = true;
+					break;
+				}
 				case EGrowingExplosionEffect::BOOM_INFECTED:
 				{
 					ProcessMercenaryBombHit(p);

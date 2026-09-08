@@ -11,24 +11,37 @@
 #include <game/infclass/damage_type.h>
 #include <game/server/infclass/damage_context.h>
 #include <game/server/infclass/death_context.h>
+#include <game/server/infclass/entities/anti-airmine.h>
+#include <game/server/infclass/entities/artillery-grenade.h>
+#include <game/server/infclass/entities/artillery-laser.h>
 #include <game/server/infclass/entities/biologist-mine.h>
 #include <game/server/infclass/entities/blinding-laser.h>
 #include <game/server/infclass/entities/bouncing-bullet.h>
+#include <game/server/infclass/entities/elastic-entity.h>
+#include <game/server/infclass/entities/elastic-grenade.h>
+#include <game/server/infclass/entities/elastic-hole.h>
 #include <game/server/infclass/entities/engineer-wall.h>
 #include <game/server/infclass/entities/growingexplosion.h>
+#include <game/server/infclass/entities/heal-boom.h>
 #include <game/server/infclass/entities/healing_particle.h>
 #include <game/server/infclass/entities/hero-flag.h>
 #include <game/server/infclass/entities/ic_character.h>
+#include <game/server/infclass/entities/ic_laser.h>
 #include <game/server/infclass/entities/ic_projectile.h>
 #include <game/server/infclass/entities/laser-teleport.h>
 #include <game/server/infclass/entities/looper-wall.h>
 #include <game/server/infclass/entities/medic-laser.h>
 #include <game/server/infclass/entities/merc-bomb.h>
 #include <game/server/infclass/entities/merc-laser.h>
+#include <game/server/infclass/entities/police-shield.h>
+#include <game/server/infclass/entities/police-laser.h>
 #include <game/server/infclass/entities/portal.h>
+#include <game/server/infclass/entities/reviver-grenade.h>
+#include <game/server/infclass/entities/reviver-laser.h>
 #include <game/server/infclass/entities/scatter-grenade.h>
 #include <game/server/infclass/entities/scientist-laser.h>
 #include <game/server/infclass/entities/scientist-mine.h>
+#include <game/server/infclass/entities/sciogist-grenade.h>
 #include <game/server/infclass/entities/soldier-bomb.h>
 #include <game/server/infclass/entities/turret.h>
 #include <game/server/infclass/entities/white-hole.h>
@@ -44,6 +57,7 @@ MACRO_ALLOC_POOL_ID_IMPL(CInfClassHuman, MAX_CLIENTS)
 CInfClassHuman::CInfClassHuman(CIcPlayer *pPlayer) : CIcPlayerClass(pPlayer)
 {
 	m_BroadcastWhiteHoleReady = -100;
+	m_BroadcastAirStrikeReady = -100;
 
 	ResetUpgrades();
 }
@@ -128,6 +142,34 @@ bool CInfClassHuman::SetupSkin(const CSkinContext &Context, CWeakSkinInfo *pOutp
 		pOutput->UseCustomColor = 1;
 		pOutput->ColorBody = 255;
 		pOutput->ColorFeet = 0;
+		break;
+	case EPlayerClass::Artillery:
+		pOutput->pSkinName = "kintaro_2";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Sciogist:
+		pOutput->pSkinName = "random";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Catapult:
+		pOutput->pSkinName = "coala";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Police:
+		pOutput->pSkinName = "kitty_x_ninja";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Reviver:
+		pOutput->pSkinName = "coala_limekitty";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Magician:
+		pOutput->pSkinName = "redbopp";
+		pOutput->UseCustomColor = 0;
+		break;
+	case EPlayerClass::Doctor:
+		pOutput->pSkinName = "nanas";
+		pOutput->UseCustomColor = 0;
 		break;
 	case EPlayerClass::None:
 		pOutput->pSkinName = "default";
@@ -378,6 +420,18 @@ PlayerUpgradesArray GetUpgrades(EPlayerClass PlayerClass, int UpgradeLevel)
 			break;
 		}
 		break;
+	case EPlayerClass::Artillery:
+		switch(UpgradeLevel)
+		{
+		case 1:
+			return {EUpgradeType::ArtilleryGrenadeRegen};
+		case 2:
+			return {EUpgradeType::ArtilleryLaserBomb};
+		case 3:
+			return {EUpgradeType::ArtilleryLaserSuperAirStrike};
+		default:
+			break;
+		}
 	default:
 		break;
 	}
@@ -425,6 +479,65 @@ void CInfClassHuman::CheckSuperWeaponAccess()
 		{
 			// Scientist-laser.cpp will make it unavailable after usage and reset player kills
 			GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("White hole found, adjusting scientific parameters..."), nullptr);
+			m_pCharacter->SetSuperWeaponIndicatorEnabled(true);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Artillery)
+	{
+		if(!GameController()->AirstrikeEnabled() || m_pCharacter->HasSuperWeaponIndicator())
+		{
+			// Can't receive a super weapon while having one available
+			return;
+		}
+
+		// enable white hole probabilities
+		if(Kills < Config()->m_InfAirStrikeMinimalKills)
+		{
+			return;
+		}
+
+		if(random_prob(Config()->m_InfAirStrikeProbability / 100.0f))
+		{
+			// Scientist-laser.cpp will make it unavailable after usage and reset player kills
+			GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("Communicated to headquarters, all artillery are loading!"), nullptr);
+			m_pCharacter->SetSuperWeaponIndicatorEnabled(true);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Sciogist)
+	{
+		if(m_pCharacter->HasSuperWeaponIndicator())
+		{
+			// Can't receive a super weapon while having one available
+			return;
+		}
+
+		if(Kills < Config()->m_InfElasticHoleMinimalKills)
+		{
+			return;
+		}
+
+		if(random_prob(Config()->m_InfElasticHoleProbability / 100.0f))
+		{
+			GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("Elastic hole found, finding the exit passageway!"), nullptr);
+			m_pCharacter->SetSuperWeaponIndicatorEnabled(true);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Reviver)
+	{
+		if(m_pCharacter->HasSuperWeaponIndicator())
+		{
+			// Can't receive a super weapon while having one available
+			return;
+		}
+
+		if(Kills < Config()->m_InfHealBoomMinimalKills)
+		{
+			return;
+		}
+
+		if(random_prob(Config()->m_InfHealBoomProbability / 100.0f))
+		{
+			GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("Heal boom found, heal them..."), nullptr);
 			m_pCharacter->SetSuperWeaponIndicatorEnabled(true);
 		}
 	}
@@ -496,6 +609,8 @@ void CInfClassHuman::OnPlayerSnap(int SnappingClient, int InfClassVersion)
 		if(m_pCharacter)
 		{
 			if(m_pCharacter->IsInvisible())
+				pClassInfo->m_Flags |= INFCLASS_CLASSINFO_FLAG_IS_INVISIBLE;
+			if(GetPlayerClass() == EPlayerClass::Magician && m_pCharacter->HasGrantedInvisibility())
 				pClassInfo->m_Flags |= INFCLASS_CLASSINFO_FLAG_IS_INVISIBLE;
 		}
 	}
@@ -680,6 +795,7 @@ void CInfClassHuman::OnCharacterSnap(int SnappingClient)
 		SnapHero(SnappingClient);
 		break;
 	case EPlayerClass::Scientist:
+	case EPlayerClass::Magician:
 		SnapScientist(SnappingClient);
 		break;
 	default:
@@ -724,6 +840,20 @@ void CInfClassHuman::OnCharacterSnap(int SnappingClient)
 
 					const vec2 Pos = m_pCharacter->GetPos();
 					GameServer()->SnapPickup(Context, m_pCharacter->GetHeartId().value(), {Pos.x, Pos.y - 60.0f}, POWERUP_HEALTH, 0);
+				}
+				break;
+			case EPlayerClass::Reviver:
+				if(m_pCharacter->GetHealth() < 10)
+				{
+					if(GetPlayerClass() == EPlayerClass::Hero || GetPlayerClass() == EPlayerClass::Medic)
+					{
+						break;
+					}
+					int SnappingClientVersion = GameServer()->GetClientVersion(SnappingClient);
+					CSnapContext Context(SnappingClientVersion, Server()->IsSixup(SnappingClient));
+
+					const vec2 Pos = m_pCharacter->GetPos();
+					GameServer()->SnapPickup(Context, m_pCharacter->GetHeartId().value(), {Pos.x, Pos.y - 60.0}, POWERUP_HEALTH, 0);
 				}
 				break;
 			default:
@@ -835,6 +965,9 @@ void CInfClassHuman::OnKilledCharacter(CIcCharacter *pVictim, const DeathContext
 		}
 		break;
 	case EPlayerClass::Scientist:
+	case EPlayerClass::Artillery:
+	case EPlayerClass::Sciogist:
+	case EPlayerClass::Reviver:
 		CheckSuperWeaponAccess();
 		break;
 	default:
@@ -875,6 +1008,15 @@ void CInfClassHuman::OnHumanHammerHitHuman(CIcCharacter *pTarget)
 			CInfClassHuman *pTargetHuman = CInfClassHuman::GetInstance(pTarget);
 			float Duration = Config()->m_InfHumanInvisibilityTime;
 			pTargetHuman->GiveInvisibility(Duration, GetCid());
+		}
+	}
+	if(GetPlayerClass() == EPlayerClass::Reviver)
+	{
+		if(pTarget->GetPlayerClass() != EPlayerClass::Hero && pTarget->GetPlayerClass() != EPlayerClass::Medic)
+		{
+			pTarget->GiveHealth(2, GetCid());
+			GameServer()->SendEmoticon(pTarget->GetCid(), EMOTICON_HEARTS);
+			// todo::实现归命锤人回复1榴弹
 		}
 	}
 }
@@ -1029,6 +1171,12 @@ void CInfClassHuman::OnHammerFired(WeaponFireContext *pFireContext)
 	case EPlayerClass::Looper:
 		PlaceLooperWall(pFireContext);
 		return;
+	case EPlayerClass::Sciogist:
+		PlaceAntiAirMine(pFireContext);
+		return;
+	case EPlayerClass::Police:
+		PlacePoliceShield(pFireContext);
+		return;
 	default:
 		break;
 	}
@@ -1064,6 +1212,16 @@ void CInfClassHuman::OnHammerFired(WeaponFireContext *pFireContext)
 			if(GameController()->GetRoundType() == ERoundType::Survival)
 			{
 				Damage = 5;
+			}
+
+			if(GetPlayerClass() == EPlayerClass::Magician)
+			{
+				Damage = 30;
+			}
+			else if(GetPlayerClass() == EPlayerClass::Reviver)
+			{
+				Damage = 20;
+				GameController()->CreateExplosion(pTarget->GetPos(), GetCid(), EDamageType::REVIVER_HAMMER);
 			}
 
 			pTarget->TakeDamage(Force, Damage, GetCid(), EDamageType::HAMMER);
@@ -1106,9 +1264,55 @@ void CInfClassHuman::OnGunFired(WeaponFireContext *pFireContext)
 		DamageType = EDamageType::MERCENARY_GUN;
 		FireSound = SOUND_HOOK_LOOP;
 	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::POLICE_PISTOL)
+	{
+		DamageType = EDamageType::POLICE_GUN;
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::MAGICIAN_PISTOL)
+	{
+		DamageType = EDamageType::MAGICIAN_GUN;
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::CATAPULT_PISTOL)
+	{
+		// Catapult pistol is a short laser
+		CIcLaser *pLaser = new CIcLaser(GameServer(), ProjStartPos, Direction, 400.0f, GetCid(), 2, EInfclassWeapon::CATAPULT_PISTOL);
+		pLaser->SetExplosive(true);
+		pLaser->DoBounce();
+		GameServer()->CreateSound(GetPos(), SOUND_GUN_FIRE);
+		return;
+	}
 
 	int Damage = 1;
 	float Force = GameController()->GetWeaponForce(pFireContext->InfClassWeapon);
+
+	if(pFireContext->InfClassWeapon == EInfclassWeapon::POLICE_PISTOL)
+	{
+		// Police gun: single powerful shotgun-type bullet
+		[[maybe_unused]] CIcProjectile *pProj = new CIcProjectile(GameContext(), WEAPON_SHOTGUN,
+			GetCid(),
+			ProjStartPos,
+			Direction,
+			(int)(Server()->TickSpeed() * GameServer()->Tuning()->m_GunLifetime),
+			12, 0, DamageType);
+		GameServer()->CreateSound(GetPos(), FireSound);
+		return;
+	}
+
+	if(pFireContext->InfClassWeapon == EInfclassWeapon::MAGICIAN_PISTOL)
+	{
+		// Magician gun: explosive grenade-type projectile
+		[[maybe_unused]] CIcProjectile *pProj = new CIcProjectile(GameContext(), WEAPON_GRENADE,
+			GetCid(),
+			ProjStartPos,
+			Direction,
+			(int)(Server()->TickSpeed() * GameServer()->Tuning()->m_GrenadeLifetime),
+			1, 1, DamageType);
+		pProj->SetExplosive(true);
+		pProj->SetSoundImpact(SOUND_GRENADE_EXPLODE);
+		GameServer()->CreateSound(GetPos(), FireSound);
+		return;
+	}
+
 	{
 		[[maybe_unused]] CIcProjectile *pProj = new CIcProjectile(GameContext(), WEAPON_GUN,
 			GetCid(),
@@ -1158,6 +1362,16 @@ void CInfClassHuman::OnShotgunFired(WeaponFireContext *pFireContext)
 			ShotSpread = 5;
 			SpreadingValue *= 0.8f;
 		}
+		break;
+	case EInfclassWeapon::ARTILLERY_SHOTGUN:
+		ShotSpread = 4;
+		break;
+	case EInfclassWeapon::SCIOGIST_SHOTGUN:
+		ShotSpread = 3;
+		break;
+	case EInfclassWeapon::MAGICIAN_SHOTGUN:
+		DamageType = EDamageType::MAGICIAN_SHOTGUN;
+		ShotSpread = 1;
 		break;
 	default:
 		break;
@@ -1259,6 +1473,50 @@ void CInfClassHuman::OnGrenadeFired(WeaponFireContext *pFireContext)
 		CIcProjectile *pProj = CIcProjectile::MakeGrenade(GameContext(), ProjStartPos, Direction, GetCid(), EDamageType::BIOLOGIST_MINE);
 		pProj->SetSoundImpact(SOUND_LASER_BOUNCE);
 	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::ARTILLERY_GRENADE)
+	{
+		CArtilleryGrenade *pProj = new CArtilleryGrenade(GameContext(), (int)WEAPON_GRENADE, GetCid(), ProjStartPos, Direction * 2, (int)(Server()->TickSpeed() * GameServer()->Tuning()->m_GrenadeLifetime), 6, 0.f, EDamageType::ARTILLERY_GRENADE);
+		pProj->SetExplosive(true);
+		pProj->SetSoundImpact(SOUND_GRENADE_EXPLODE);
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::SCIOGIST_GRENADE)
+	{
+		// Sciogist grenade: scatters 3 grenades
+		const int ShotSpread = 2;
+		const float aBase = angle(Direction);
+		for(int i = -1; i <= 1; i++)
+		{
+			const float Spreading[] = {-0.21f, -0.14f, -0.070f, 0, 0.070f, 0.14f, 0.21f};
+			const float v = 1 - (absolute(i) / (float)ShotSpread);
+			float a = aBase + Spreading[i + 3] * 2.0f * (0.25f + 0.75f * static_cast<float>(10 - pFireContext->AmmoAvailable) / 10.0f);
+			const float Speed = mix<float>(GameServer()->Tuning()->m_ShotgunSpeeddiff, 1.0f, v);
+			[[maybe_unused]] CSciogistGrenade *pProj = new CSciogistGrenade(GameContext(), GetCid(), ProjStartPos, vec2(cosf(a), sinf(a) * Speed));
+		}
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::CATAPULT_GRENADE)
+	{
+		[[maybe_unused]] CElasticGrenade *pProj = new CElasticGrenade(GameContext(), GetCid(), (int)WEAPON_GRENADE, ProjStartPos, Direction);
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::REVIVER_GRENADE)
+	{
+		[[maybe_unused]] CReviverGrenade *pProj = new CReviverGrenade(GameContext(), GetCid(), ProjStartPos, Direction);
+	}
+	else if(pFireContext->InfClassWeapon == EInfclassWeapon::MAGICIAN_GRENADE)
+	{
+		const std::optional<vec2> PortalPos = CLaserTeleport::FindPortalPosition(m_pCharacter);
+		if(PortalPos.has_value())
+		{
+			m_pCharacter->GrantInvisibility(Config()->m_InfMagicianMagicTick / (float)Server()->TickSpeed());
+			GiveInvisibility(Config()->m_InfMagicianMagicTick / (float)Server()->TickSpeed(), GetCid());
+			//GameServer()->CreateDeath(GetPos(), GetCid());
+			//GameServer()->CreateSound(GetPos(), SOUND_GRENADE_FIRE);
+			GameServer()->CreatePlayerSpawn(GetPos());
+			GameWorld()->ReleaseHooked(GetCid());
+			m_pCharacter->SetPosition(PortalPos.value());
+		}
+		else
+			pFireContext->FireAccepted = false;
+	}
 	else
 	{
 		CIcProjectile::MakeGrenade(GameContext(), ProjStartPos, Direction, GetCid(), EDamageType::GRENADE);
@@ -1330,6 +1588,52 @@ void CInfClassHuman::OnLaserFired(WeaponFireContext *pFireContext)
 	case EInfclassWeapon::HERO_LASER:
 		CIcLaser::MakeLaser(GameServer(), GetPos(), Direction, StartEnergy, GetCid(), Damage, pFireContext->InfClassWeapon);
 		break;
+	case EInfclassWeapon::ARTILLERY_LASER:
+		new CArtilleryLaser(GameServer(), (int)WEAPON_LASER, GetCid(), GetPos() + Direction * GetProximityRadius() * 0.75f, Direction, (int)(Server()->TickSpeed() * GameServer()->Tuning()->m_GrenadeLifetime), 0, 0.f, EDamageType::ARTILLERY_LASER, m_HasAirStrike);
+		break;
+	case EInfclassWeapon::SCIOGIST_LASER:
+	{
+		Damage = 5;
+		StartEnergy *= 0.7f;
+		CIcLaser *pLaser = new CIcLaser(GameServer(), GetPos(), Direction, StartEnergy, GetCid(), Damage, pFireContext->InfClassWeapon);
+		pLaser->DoBounce();
+		break;
+	}
+	case EInfclassWeapon::CATAPULT_LASER:
+	{
+		if(GameController()->GetRoundType() == ERoundType::Fun)
+		{
+			CIcLaser::MakeLaser(GameServer(), GetPos(), Direction, StartEnergy, GetCid(), Damage, pFireContext->InfClassWeapon);
+		}
+		else if(pFireContext->AmmoAvailable >= 10)
+		{
+			[[maybe_unsed]] CElasticEntity *pEntity = new CElasticEntity(GameServer(), GetPos(), Direction, GetCid()); 
+			pFireContext->AmmoConsumed = 10;
+		}
+		else
+		{\
+			pFireContext->FireAccepted = false;
+		}
+		break;
+	}
+	case EInfclassWeapon::POLICE_LASER:
+	{
+		if(pFireContext->AmmoAvailable >= 5)
+		{
+			pFireContext->AmmoConsumed = 5;
+			[[maybe_unsed]] CPoliceLaser *pLaser = new CPoliceLaser(GameServer(), GetPos(), Direction, StartEnergy, GetCid(), 2); 
+		}
+		else
+		{
+			pFireContext->FireAccepted = false;
+		}
+		break;
+	}
+	case EInfclassWeapon::REVIVER_LASER:
+	{
+		[[maybe_unsed]] CReviverLaser *pLaser = new CReviverLaser(GameServer(), GetPos(), Direction, StartEnergy, GetCid(), Damage); 
+		break;
+	}
 	default:
 		break;
 	}
@@ -1354,6 +1658,10 @@ void CInfClassHuman::GiveClassAttributes()
 	m_SurvivalNoHookEndTick = 0;
 
 	RemoveWhiteHole();
+	RemoveAirStrike();
+	RemoveElasticHole();
+	RemoveHealBoom();
+	m_HasAntiAirMine = false;
 
 	CIcPlayerClass::GiveClassAttributes();
 
@@ -1452,6 +1760,55 @@ void CInfClassHuman::GiveClassAttributes()
 			// Give two extra grenades
 			m_NinjaAmmoBuff = 2;
 		}
+		break;
+	case EPlayerClass::Artillery:
+		m_pCharacter->GiveWeapon(WEAPON_SHOTGUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_SHOTGUN);
+		break;
+	case EPlayerClass::Sciogist:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_SHOTGUN, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_LASER);
+		break;
+	case EPlayerClass::Catapult:
+		m_pCharacter->GiveWeapon(WEAPON_GUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_GRENADE);
+		break;
+	case EPlayerClass::Police:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GUN, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_GUN);
+		break;
+	case EPlayerClass::Reviver:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->GiveWeapon(WEAPON_SHOTGUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		break;
+	case EPlayerClass::Magician:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_SHOTGUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		break;
+	case EPlayerClass::Doctor:
+		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_SHOTGUN, -1);
+		m_pCharacter->GiveWeapon(WEAPON_GRENADE, -1);
+		m_pCharacter->GiveWeapon(WEAPON_LASER, -1);
+		m_pCharacter->SetActiveWeapon(WEAPON_HAMMER);
+		m_pCharacter->SetMaxArmor(20);
+		m_pCharacter->IncreaseArmor(20);
 		break;
 	case EPlayerClass::None:
 		m_pCharacter->GiveWeapon(WEAPON_HAMMER, -1);
@@ -1648,7 +2005,9 @@ void CInfClassHuman::BroadcastWeaponState() const
 		}
 		else if(m_pCharacter->IsInvisible())
 		{
-			float Time = GetInvisibilityRemainingDuration();
+			float Time =
+				m_pCharacter->HasGrantedInvisibility() ? m_pCharacter->GetGrantedInvisibility() : // InfclassCR
+				GetInvisibilityRemainingDuration();
 			int Seconds = 1 + Time;
 			GameServer()->SendBroadcast_Localization(GetPlayer()->GetCid(),
 				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
@@ -1684,6 +2043,71 @@ void CInfClassHuman::BroadcastWeaponState() const
 				_("Laser wall: {sec:RemainingTime}"),
 				"RemainingTime", &Seconds,
 				nullptr);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Police)
+	{
+		if(ClientVersion >= VERSION_INFC_160)
+			return;
+
+		CPoliceShield *pOwnShield = nullptr;
+		for(TEntityPtr<CPoliceShield> pShield = GameWorld()->FindFirst<CPoliceShield>(); pShield; ++pShield)
+		{
+			if(pShield->GetOwner() == GetCid())
+			{
+				pOwnShield = pShield;
+				break;
+			}
+		}
+
+		if(pOwnShield && pOwnShield->HasSecondPosition())
+		{
+			int Health = pOwnShield->GetHealth();
+			GameServer()->SendBroadcast_Localization(GetCid(),
+				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
+				_("Shield: {int:Health}HP"),
+				"Health", &Health,
+				nullptr);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Sciogist)
+	{
+		if(ClientVersion >= VERSION_INFC_160)
+			return;
+
+		bool HasMine = false;
+		for(TEntityPtr<CAntiAirMine> pMine = GameWorld()->FindFirst<CAntiAirMine>(); pMine; ++pMine)
+		{
+			if(pMine->GetOwner() == GetCid())
+			{
+				HasMine = true;
+				break;
+			}
+		}
+
+		if(m_BroadcastElasticHoleReady + (2 * Server()->TickSpeed()) > Server()->Tick())
+		{
+			GameServer()->SendBroadcast_Localization(GetCid(),
+				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
+				_("Elastic hole ready, your grenade now disrupts space time"), nullptr);
+		}
+		else if(HasMine)
+		{
+			GameServer()->SendBroadcast_Localization(GetCid(),
+				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
+				_("Anti-AirMine is active"), nullptr);
+		}
+	}
+	else if(GetPlayerClass() == EPlayerClass::Reviver)
+	{
+		if(ClientVersion >= VERSION_INFC_160)
+			return;
+
+		if(m_BroadcastHealBoomReady + (2 * Server()->TickSpeed()) > Server()->Tick())
+		{
+			GameServer()->SendBroadcast_Localization(GetCid(),
+				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
+				_("Heal boom is available!"), nullptr);
 		}
 	}
 	else if(GetPlayerClass() == EPlayerClass::Looper)
@@ -1759,6 +2183,13 @@ void CInfClassHuman::BroadcastWeaponState() const
 			GameServer()->SendBroadcast_Localization(GetPlayer()->GetCid(),
 				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
 				_("The white hole is available!"),
+				nullptr);
+		}
+		else if(m_BroadcastAirStrikeReady + (2 * Server()->TickSpeed()) > Server()->Tick())
+		{
+			GameServer()->SendBroadcast_Localization(GetPlayer()->GetCid(),
+				EBroadcastPriority::WEAPONSTATE, BROADCAST_DURATION_REALTIME,
+				_("The airstrike is available!"),
 				nullptr);
 		}
 		else if(NumMines > 0 && !pOwnWhiteHole)
@@ -2243,6 +2674,86 @@ void CInfClassHuman::PlaceScientistMine(WeaponFireContext *pFireContext)
 	pFireContext->ReloadInterval = 0.5f;
 }
 
+void CInfClassHuman::PlaceAntiAirMine(WeaponFireContext *pFireContext)
+{
+	if(GameController()->GetRoundType() == ERoundType::Fun)
+		return;
+
+	bool NoSkip = false;
+	for(TEntityPtr<CAntiAirMine> pMine = GameWorld()->FindFirst<CAntiAirMine>(); pMine; ++pMine)
+	{
+		if(pMine->GetOwner() != GetCid())
+			continue;
+
+		if(pMine->IsAttackNow())
+		{
+			NoSkip = true;
+		}
+		else
+		{
+			GameWorld()->DestroyEntity(pMine);
+		}
+	}
+
+	if(NoSkip)
+		return;
+
+	new CAntiAirMine(GameServer(), GetPos(), GetCid());
+	m_HasAntiAirMine = true;
+	pFireContext->FireAccepted = true;
+	pFireContext->ReloadInterval = 0.f;
+}
+
+void CInfClassHuman::PlacePoliceShield(WeaponFireContext *pFireContext)
+{
+	TEntityPtr<CPoliceShield> pExistingShield;
+	for(TEntityPtr<CPoliceShield> pShield = GameWorld()->FindFirst<CPoliceShield>(); pShield; ++pShield)
+	{
+		if(pShield->GetOwner() == GetCid())
+		{
+			if(pShield->HasSecondPosition())
+			{
+				GameWorld()->DestroyEntity(pShield);
+			}
+			else
+			{
+				pExistingShield = pShield;
+			}
+			break;
+		}
+	}
+
+	if(!pExistingShield)
+	{
+		pExistingShield = new CPoliceShield(GameServer(), GetPos(), GetCid());
+	}
+	else if(distance(pExistingShield->GetPos(), GetPos()) > 10.0f)
+	{
+		vec2 FirstPos = pExistingShield->GetPos();
+		for(int i = 0; i < 15; i++)
+		{
+			vec2 TestPos = FirstPos + (GetPos() - FirstPos) * (static_cast<float>(i) / 14.0f);
+			if(!GameController()->HumanWallAllowedInPos(TestPos))
+			{
+				pFireContext->FireAccepted = false;
+				break;
+			}
+		}
+
+		if(pFireContext->FireAccepted)
+		{
+			pExistingShield->SetSecondPosition(GetPos());
+			GameServer()->CreateSound(GetPos(), SOUND_LASER_FIRE);
+		}
+		else
+		{
+			GameWorld()->DestroyEntity(pExistingShield);
+		}
+	}
+
+	pFireContext->ReloadInterval = 0.f;
+}
+
 void CInfClassHuman::PlaceTurret(WeaponFireContext *pFireContext)
 {
 	if(GameController()->AreTurretsEnabled() && m_TurretCount)
@@ -2424,6 +2935,11 @@ void CInfClassHuman::OnSlimeEffect(int Owner, int Damage, float DamageInterval)
 		// more than 1 tick and it 'll result in 2 damage dealt
 		Damage = 1;
 	}
+	if(GetPlayerClass() == EPlayerClass::Police || GetPlayerClass() == EPlayerClass::Reviver)
+	{
+		// The Police and the Reviver are immune to the slime
+		return;
+	}
 	m_pCharacter->Poison(Damage, Owner, EDamageType::SLUG_SLIME, DamageInterval);
 }
 
@@ -2447,6 +2963,107 @@ void CInfClassHuman::RemoveWhiteHole()
 	{
 		m_pCharacter->SetSuperWeaponIndicatorEnabled(false);
 	}
+}
+
+bool CInfClassHuman::HasAirStrike() const
+{
+	return m_HasAirStrike;
+}
+
+void CInfClassHuman::GiveAirStrike()
+{
+	m_HasAirStrike = true;
+	m_BroadcastAirStrikeReady = Server()->Tick();
+	GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("The airstrike indicator is ready, use your laser rifle to launch it."), nullptr);
+}
+
+void CInfClassHuman::RemoveAirStrike()
+{
+	m_HasAirStrike = false;
+
+	if(m_pCharacter)
+	{
+		m_pCharacter->SetSuperWeaponIndicatorEnabled(false);
+	}
+}
+
+void CInfClassHuman::OnAirStrikeSpawned()
+{
+	m_KillsProgression = -1;
+	m_ResetKillsTick = Server()->Tick() + ((g_Config.m_InfAirStrikeIntervalSuper * g_Config.m_InfAirStrikeNumSuper) / (1000.f / (float)Server()->TickSpeed())) + Server()->TickSpeed() * 3;
+}
+
+void CInfClassHuman::OnAntiAirMineExploded()
+{
+	m_HasAntiAirMine = false;
+}
+
+void CInfClassHuman::OnSciogistGrenadeExploded(const vec2 &Pos)
+{
+	if(!HasElasticHole())
+		return;
+
+	new CGrowingExplosion(GameServer(), Pos, vec2(0.0f, -1.0f), GetCid(), 5, EGrowingExplosionEffect::BOOM_INFECTED);
+	new CElasticHole(GameServer(), Pos, GetCid(), true, Config()->m_InfElasticHoleRadius);
+
+	// Make it unavailable
+	RemoveElasticHole();
+	m_KillsProgression = 0;
+}
+
+bool CInfClassHuman::HasElasticHole() const
+{
+	return m_HasElasticHole;
+}
+
+void CInfClassHuman::GiveElasticHole()
+{
+	m_HasElasticHole = true;
+	m_BroadcastElasticHoleReady = Server()->Tick();
+	GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("Elastic hole ready, your grenades now disrupt space-time"), nullptr);
+}
+
+void CInfClassHuman::RemoveElasticHole()
+{
+	m_HasElasticHole = false;
+
+	if(m_pCharacter)
+	{
+		m_pCharacter->SetSuperWeaponIndicatorEnabled(false);
+	}
+}
+
+void CInfClassHuman::OnElasticHoleSpawned()
+{
+	m_KillsProgression = -1;
+	m_ResetKillsTick = Server()->Tick() + Config()->m_InfElasticHoleLifeSpan * Server()->TickSpeed() + Server()->TickSpeed() * 3;
+}
+
+bool CInfClassHuman::HasHealBoom() const
+{
+	return m_HasHealBoom;
+}
+
+void CInfClassHuman::GiveHealBoom()
+{
+	m_HasHealBoom = true;
+	m_BroadcastHealBoomReady = Server()->Tick();
+	GameServer()->SendChatTarget_Localization(GetCid(), CHATCATEGORY_SCORE, _("Heal boom ready, your laser rifle now disrupts space-time"), nullptr);
+}
+
+void CInfClassHuman::RemoveHealBoom()
+{
+	m_HasHealBoom = false;
+
+	if(m_pCharacter)
+	{
+		m_pCharacter->SetSuperWeaponIndicatorEnabled(false);
+	}
+}
+
+void CInfClassHuman::OnHealBoomSpawned()
+{
+	m_KillsProgression = -1;
 }
 
 void CInfClassHuman::GiveInvisibility(float Duration, int FromCID)
@@ -2765,6 +3382,16 @@ void CInfClassHuman::GiveUpgrades(const PlayerUpgradesArray &NewUpgrades)
 			break;
 		case EUpgradeType::EngineerWallTimeReductionDecrease:
 			AddMessage(_("When the Infected hit your wall, the duration reduction of your wall is decreased by 75%"));
+			break;
+		case EUpgradeType::ArtilleryGrenadeRegen:
+			AddMessage(_("我是21号占位符"));
+			m_WeaponRegenIntervalModifier[WEAPON_GRENADE] = 0.75f;
+			break;
+		case EUpgradeType::ArtilleryLaserBomb:
+			AddMessage(_("我是22号占位符"));
+			break;
+		case EUpgradeType::ArtilleryLaserSuperAirStrike:
+			AddMessage(_("我是23号占位符"));
 			break;
 		}
 	}

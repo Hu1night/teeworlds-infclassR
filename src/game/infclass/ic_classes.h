@@ -19,6 +19,13 @@ enum class EPlayerClass
 	Scientist,
 	Biologist,
 	Looper,
+	Artillery,
+	Sciogist,
+	Catapult,
+	Police,
+	Reviver,
+	Magician,
+	Doctor,
 
 	Smoker,
 	Boomer,
@@ -33,6 +40,9 @@ enum class EPlayerClass
 	Undead,
 	Tank,
 	Spitter,
+	Slime,
+	Freezer,
+	Nightmare,
 
 	Count
 };
@@ -52,6 +62,13 @@ static constexpr EPlayerClass AllHumanClasses[]{
 	EPlayerClass::Scientist,
 	EPlayerClass::Biologist,
 	EPlayerClass::Looper,
+	EPlayerClass::Artillery,
+	EPlayerClass::Sciogist,
+	EPlayerClass::Catapult,
+	EPlayerClass::Police,
+	EPlayerClass::Reviver,
+	EPlayerClass::Magician,
+	EPlayerClass::Doctor,
 };
 
 static constexpr EPlayerClass AllInfectedClasses[]{
@@ -68,6 +85,9 @@ static constexpr EPlayerClass AllInfectedClasses[]{
 	EPlayerClass::Undead,
 	EPlayerClass::Tank,
 	EPlayerClass::Spitter,
+	EPlayerClass::Slime,
+	EPlayerClass::Freezer,
+	EPlayerClass::Nightmare,
 };
 
 static constexpr EPlayerClass AllPlayerClasses[]{
@@ -83,6 +103,13 @@ static constexpr EPlayerClass AllPlayerClasses[]{
 	EPlayerClass::Scientist,
 	EPlayerClass::Biologist,
 	EPlayerClass::Looper,
+	EPlayerClass::Artillery,
+	EPlayerClass::Sciogist,
+	EPlayerClass::Catapult,
+	EPlayerClass::Police,
+	EPlayerClass::Reviver,
+	EPlayerClass::Magician,
+	EPlayerClass::Doctor,
 
 	EPlayerClass::Smoker,
 	EPlayerClass::Boomer,
@@ -97,6 +124,9 @@ static constexpr EPlayerClass AllPlayerClasses[]{
 	EPlayerClass::Undead,
 	EPlayerClass::Tank,
 	EPlayerClass::Spitter,
+	EPlayerClass::Slime,
+	EPlayerClass::Freezer,
+	EPlayerClass::Nightmare,
 };
 
 constexpr int NB_HUMANCLASS = std::size(AllHumanClasses);

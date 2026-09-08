@@ -23,6 +23,25 @@ static const char *gs_aDamageTypeNames[] = {
 	"mercenary_grenade",
 	"scientist_teleport",
 	"stunning_grenade",
+	"artillery_shotgun",
+	"artillery_grenade",
+	"artillery_laser",
+	"artillery_bomb",
+	"sciogist_grenade",
+	"sciogist_anti_airmine",
+	"catapult_laser",
+	"elastic_grenade",
+	"elastic_entity",
+	"elastic_hole",
+	"police_gun",
+	"police_laser",
+	"reviver_hammer",
+	"reviver_grenade",
+	"reviver_laser",
+	"heal_boom",
+	"magician_gun",
+	"magician_shotgun",
+	"magician_grenade",
 
 	"laser_wall",
 	"soldier_bomb",
@@ -39,6 +58,9 @@ static const char *gs_aDamageTypeNames[] = {
 	"boomer_explosion",
 	"slug_slime",
 	"drying_hook",
+	"slime_hammer",
+	"freeze_mine",
+	"nightmare",
 
 	"death_tile",
 	"infection_tile",
@@ -85,12 +107,19 @@ int DamageTypeToWeapon(EDamageType DamageType, TAKEDAMAGEMODE *pMode)
 	case EDamageType::TURRET_PLASMA:
 	case EDamageType::WHITE_HOLE:
 	case EDamageType::SLUG_SLIME:
+	case EDamageType::ELASTIC_HOLE:
+	case EDamageType::REVIVER_HAMMER:
+	case EDamageType::HEAL_BOOM:
+	case EDamageType::SLIME_HAMMER:
+	case EDamageType::FREEZE_MINE:
+	case EDamageType::NIGHTMARE:
 		Weapon = WEAPON_HAMMER;
 		break;
 	case EDamageType::SOLDIER_BOMB:
 	case EDamageType::MERCENARY_BOMB:
 	case EDamageType::SCIENTIST_MINE:
 	case EDamageType::SCIENTIST_TELEPORT:
+	case EDamageType::SCIOGIST_ANTI_AIRMINE:
 		Mode = TAKEDAMAGEMODE::ALLOW_SELFHARM;
 		Weapon = WEAPON_HAMMER;
 		break;
@@ -101,23 +130,38 @@ int DamageTypeToWeapon(EDamageType DamageType, TAKEDAMAGEMODE *pMode)
 		break;
 	case EDamageType::GUN:
 	case EDamageType::MERCENARY_GUN:
+	case EDamageType::POLICE_GUN:
+	case EDamageType::MAGICIAN_GUN:
+	case EDamageType::CATAPULT_LASER:
 		Weapon = WEAPON_GUN;
 		break;
 	case EDamageType::SHOTGUN:
 	case EDamageType::MEDIC_SHOTGUN:
 	case EDamageType::BIOLOGIST_SHOTGUN:
+	case EDamageType::ARTILLERY_SHOTGUN:
+	case EDamageType::MAGICIAN_SHOTGUN:
 		Weapon = WEAPON_SHOTGUN;
 		break;
 	case EDamageType::GRENADE:
 	case EDamageType::STUNNING_GRENADE:
 	case EDamageType::MERCENARY_GRENADE:
 	case EDamageType::INFECTED_GRENADE:
+	case EDamageType::ARTILLERY_GRENADE:
+	case EDamageType::ARTILLERY_BOMB:
+	case EDamageType::SCIOGIST_GRENADE:
+	case EDamageType::ELASTIC_GRENADE:
+	case EDamageType::REVIVER_GRENADE:
+	case EDamageType::MAGICIAN_GRENADE:
 		Weapon = WEAPON_GRENADE;
 		break;
 	case EDamageType::LASER:
 	case EDamageType::SNIPER_RIFLE:
 	case EDamageType::SCIENTIST_LASER:
 	case EDamageType::LOOPER_LASER:
+	case EDamageType::ARTILLERY_LASER:
+	case EDamageType::ELASTIC_ENTITY:
+	case EDamageType::POLICE_LASER:
+	case EDamageType::REVIVER_LASER:
 		Weapon = WEAPON_LASER;
 		break;
 	case EDamageType::NINJA:

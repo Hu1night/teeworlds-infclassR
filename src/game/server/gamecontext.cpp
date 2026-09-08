@@ -4165,6 +4165,36 @@ void CGameContext::PrivateMessage(const char *pStr, int ClientId, bool TeamChat)
 				CheckClass = EPlayerClass::Sniper;
 				str_copy(aChatTitle, "sniper");
 			}
+			else if(str_comp(aNameFound, "!artillery") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Artillery;
+				str_copy(aChatTitle, "artillery");
+			}
+			else if(str_comp(aNameFound, "!sciogist") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Sciogist;
+				str_copy(aChatTitle, "sciogist");
+			}
+			else if(str_comp(aNameFound, "!catapult") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Catapult;
+				str_copy(aChatTitle, "catapult");
+			}
+			else if(str_comp(aNameFound, "!police") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Police;
+				str_copy(aChatTitle, "police");
+			}
+			else if(str_comp(aNameFound, "!reviver") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Reviver;
+				str_copy(aChatTitle, "reviver");
+			}
+			else if(str_comp(aNameFound, "!magician") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Magician;
+				str_copy(aChatTitle, "magician");
+			}
 			else if(str_comp(aNameFound, "!smoker") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
 			{
 				CheckClass = EPlayerClass::Smoker;
@@ -4214,6 +4244,21 @@ void CGameContext::PrivateMessage(const char *pStr, int ClientId, bool TeamChat)
 			{
 				CheckClass = EPlayerClass::Witch;
 				str_copy(aChatTitle, "witch");
+			}
+			else if(str_comp(aNameFound, "!slime") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Slime;
+				str_copy(aChatTitle, "slime");
+			}
+			else if(str_comp(aNameFound, "!freezer") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Freezer;
+				str_copy(aChatTitle, "freezer");
+			}
+			else if(str_comp(aNameFound, "!nightmare") == 0 && m_apPlayers[ClientId] && m_apPlayers[ClientId]->GetCharacter())
+			{
+				CheckClass = EPlayerClass::Nightmare;
+				str_copy(aChatTitle, "nightmare");
 			}
 			else
 			{
@@ -4453,8 +4498,8 @@ void CGameContext::ChatHelp(int ClientId, const char *pHelpPage)
 
 		Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", Server()->Localization()->Format_L(pLanguage, "Available help pages: {str:PageList}", "PageList", "game, translate, msg, mute, taxi", nullptr).c_str());
 
-		Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", "engineer, soldier, scientist, biologist, looper, medic, hero, ninja, mercenary, sniper, whitehole");
-		Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", "smoker, hunter, bat, boomer, ghost, spider, ghoul, slug, voodoo, undead, witch.");
+		Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", "engineer, soldier, scientist, biologist, looper, medic, hero, ninja, mercenary, sniper, artillery, sciogist, catapult, police, reviver, magician");
+		Console()->Print(IConsole::OUTPUT_LEVEL_STANDARD, "chatresp", "whitehole, smoker, hunter, bat, boomer, ghost, spider, ghoul, slug, slime, voodoo, undead, witch, freezer, nightmare.");
 	}
 	else
 	{

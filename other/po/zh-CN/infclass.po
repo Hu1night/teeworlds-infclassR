@@ -2482,3 +2482,45 @@ msgstr "键入“/help {str:ClassName}”获取当前职业的更多信息"
 
 #~ msgid "{str:PlayerName} forgot to reload timely."
 #~ msgstr "{str:PlayerName} 忘了及时装弹。"
+
+#~ msgid "我是1号占位符我是2号占位符"
+#~ msgstr "炮兵拥有激光来召唤榴弹轰击感染者。炮兵在杀死感染者时有概率得到空袭，用激光枪召唤空袭来高效清除感染者。"
+
+#~ msgid "我是3号占位符"
+#~ msgstr "炮兵还有强力的击退霰弹以及沿直线飞行的榴弹，尤其适合在防御工事中使用"
+
+#~ msgid "The airstrike indicator is ready, use your laser rifle to launch it."
+#~ msgstr "已通讯到总部，所有炮兵正在装弹！"
+
+#~ msgid "我是19号占位符"
+#~ msgstr "空袭指示器就绪，使用你的激光枪来发射它。"
+
+#~ msgid "The airstrike is available!"
+#~ msgstr "空袭已经就绪！"
+
+#~ msgid "我是21号占位符"
+#~ msgstr "你找到了榴弹升级，现在你的榴弹再生时间减少了25%。"
+
+#~ msgid "我是22号占位符"
+#~ msgstr "你找到了激光升级，现在你的激光将会召唤5个榴弹。"
+
+#~ msgid "我是23号占位符"
+#~ msgstr "你找到了激光升级，现在你的空袭将会召唤30个榴弹。"
+
+#~ msgid "Anti-AirMine is active"
+#~ msgstr "防空地雷已经激活"
+
+#~ msgid "Heal boom found, heal them..."
+#~ msgstr "已经取得治愈爆炸, 治疗它们..."
+
+#~ msgid "Heal boom is available!"
+#~ msgstr "治愈爆炸就绪!"
+
+#~ msgid "Elastic hole ready, your grenade now disrupts space time"
+#~ msgstr "弹射洞就绪, 使用你的榴弹炮来放置它"
+
+#~ msgid "Elastic hole found, finding the exit passageway!"
+#~ msgstr "已经建立弹射洞, 正在获取安全通道!"
+
+#~ msgid "Shield: {int:Health}HP"
+#~ msgstr "盾牌: {int:Health}点耐久"

@@ -127,6 +127,9 @@ MACRO_CONFIG_INT(InfProbaSlug, inf_proba_slug, 5, 0, 100, CFGFLAG_SERVER, "Proba
 MACRO_CONFIG_INT(InfProbaVoodoo, inf_proba_voodoo, 5, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be a voodoo")
 MACRO_CONFIG_INT(InfProbaWitch, inf_proba_witch, 0, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be a witch")
 MACRO_CONFIG_INT(InfProbaUndead, inf_proba_undead, 4, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be an undead")
+MACRO_CONFIG_INT(InfProbaSlime, inf_proba_slime, 5, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be a slime")
+MACRO_CONFIG_INT(InfProbaFreezer, inf_proba_freezer, 5, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be a freezer")
+MACRO_CONFIG_INT(InfProbaNightmare, inf_proba_nightmare, 2, 0, 100, CFGFLAG_SERVER, "Probability for an infected to be a nightmare")
 
 MACRO_CONFIG_INT(InfEnableEngineer, inf_enable_engineer, 1, 0, 1, CFGFLAG_SERVER, "Makes the engineer class available")
 MACRO_CONFIG_INT(InfEnableSoldier, inf_enable_soldier, 1, 0, 1, CFGFLAG_SERVER, "Makes the soldier class available")
@@ -138,6 +141,16 @@ MACRO_CONFIG_INT(InfEnableSniper, inf_enable_sniper, 1, 0, 1, CFGFLAG_SERVER, "M
 MACRO_CONFIG_INT(InfEnableNinja, inf_enable_ninja, 1, 0, 1, CFGFLAG_SERVER, "Makes the ninja class available")
 MACRO_CONFIG_INT(InfEnableMedic, inf_enable_medic, 1, 0, 1, CFGFLAG_SERVER, "Makes the medic class available")
 MACRO_CONFIG_INT(InfEnableHero, inf_enable_hero, 1, 0, 1, CFGFLAG_SERVER, "Makes the hero class available")
+MACRO_CONFIG_INT(InfEnableArtillery, inf_enable_artillery, 0, 0, 1, CFGFLAG_SERVER, "Makes the Artillery class available")
+MACRO_CONFIG_INT(InfEnableSciogist, inf_enable_sciogist, 0, 0, 1, CFGFLAG_SERVER, "Makes the Sciogist class available")
+MACRO_CONFIG_INT(InfEnableCatapult, inf_enable_catapult, 0, 0, 1, CFGFLAG_SERVER, "Makes the Catapult class available")
+MACRO_CONFIG_INT(InfEnablePolice, inf_enable_police, 0, 0, 1, CFGFLAG_SERVER, "Makes the Police class available")
+MACRO_CONFIG_INT(InfEnableReviver, inf_enable_reviver, 0, 0, 1, CFGFLAG_SERVER, "Makes the Reviver class available")
+MACRO_CONFIG_INT(InfEnableMagician, inf_enable_magician, 0, 0, 1, CFGFLAG_SERVER, "Makes the Magician class available")
+MACRO_CONFIG_INT(InfEnableDoctor, inf_enable_doctor, 0, 0, 1, CFGFLAG_SERVER, "Makes the Doctor class available")
+
+MACRO_CONFIG_INT(InfSciogistLimit, inf_sciogist_limit, 1, 0, 64, CFGFLAG_SERVER, "Maximum number of sciogists in game")
+MACRO_CONFIG_INT(InfReviverLimit, inf_reviver_limit, 1, 0, 4, CFGFLAG_SERVER, "Maximum number of revivers in game")
 
 MACRO_CONFIG_INT(InfEnableFollowingCamera, inf_enable_following_camera, 1, 0, 1, CFGFLAG_SERVER, "Enable the camera following a teammate in some cases (bf, kill, etc)")
 
@@ -215,6 +228,64 @@ MACRO_CONFIG_INT(InfBotDebugLevel, inf_bot_debug_level, 0, 0, 4, CFGFLAG_SERVER,
 MACRO_CONFIG_INT(InfBotRemoveDelay, inf_bot_remove_delay, 7, 0, 30, CFGFLAG_SERVER, "Delay the bots removal (on lives==0) for X seconds")
 MACRO_CONFIG_INT(InfBotBackjump, inf_bot_backjump, 1, 0, 1, CFGFLAG_SERVER, "Enable backjumps")
 MACRO_CONFIG_INT(InfBotCheckPos, inf_bot_check_pos, 0, 0, 1, CFGFLAG_SERVER, "Enable 'checked pos' logic for bots")
+
+MACRO_CONFIG_INT(InfMinPlayersForAirStrike, inf_min_players_for_airstrike, 3, 0, 64, CFGFLAG_SERVER, "Minimal number of players that are needed to enable airstrike")
+MACRO_CONFIG_INT(InfAirStrikeMinimalKills, inf_airstrike_minimal_kills, 3, 0, 1<<10, CFGFLAG_SERVER, "Minimal number of kills before airstrike become available")
+MACRO_CONFIG_INT(InfAirStrikeProbability, inf_airstrike_probability, 40, 0, 100, CFGFLAG_SERVER, "Probability of airstrike being available after MinimalKill requirement")
+MACRO_CONFIG_INT(InfAirStrikeInterval, inf_airstrike_interval, 150, 0, 1<<20, CFGFLAG_SERVER, "Interval between airstrike bombs (in ms)")
+MACRO_CONFIG_INT(InfAirStrikeIntervalSuper, inf_airstrike_interval_super, 200, 0, 1<<20, CFGFLAG_SERVER, "Interval between super airstrike bombs (in ms)")
+MACRO_CONFIG_FLOAT(InfAirStrikeSpacing, inf_airstrike_spacing, 96.f, 0, 1<<20, CFGFLAG_SERVER, "Spacing between airstrike bombs")
+MACRO_CONFIG_FLOAT(InfAirStrikeSpacingSuper, inf_airstrike_spacing_super, 96.f, 0, 1<<20, CFGFLAG_SERVER, "Spacing between super airstrike bombs")
+MACRO_CONFIG_INT(InfAirStrikeRadius, inf_airstrike_radius, 3, 0, 1<<10, CFGFLAG_SERVER, "Airstrike bomb radius")
+MACRO_CONFIG_INT(InfAirStrikeRadiusSuper, inf_airstrike_radius_super, 4, 0, 1<<10, CFGFLAG_SERVER, "Super airstrike bomb radius")
+MACRO_CONFIG_INT(InfAirStrikeNum, inf_airstrike_num, 3, 0, 1<<20, CFGFLAG_SERVER, "Number of airstrike bombs")
+MACRO_CONFIG_INT(InfAirStrikeNumSuper, inf_airstrike_num_super, 15, 0, 1<<20, CFGFLAG_SERVER, "Number of super airstrike bombs")
+MACRO_CONFIG_INT(InfAirStrikePerBomb, inf_airstrike_per_bomb, 1, 0, 1<<10, CFGFLAG_SERVER, "Number of bombs per airstrike wave")
+MACRO_CONFIG_INT(InfAirStrikePerBombSuper, inf_airstrike_per_bomb_super, 1, 0, 1<<10, CFGFLAG_SERVER, "Number of bombs per super airstrike wave")
+
+// Sciogist class config
+MACRO_CONFIG_INT(InfAntiAirMineRadius, inf_anti_airmine_radius, 64, 0, 1024, CFGFLAG_SERVER, "Radius of sciogist anti-air mine")
+MACRO_CONFIG_INT(InfAntiAirMineSpeed, inf_anti_airmine_speed, 40, 0, 180, CFGFLAG_SERVER, "Rotation speed of sciogist anti-air mine lasers")
+MACRO_CONFIG_INT(InfAntiAirMineLifeSpan, inf_anti_airmine_life_span, 24, 0, 100, CFGFLAG_SERVER, "Anti-air mine life span (in ticks)")
+MACRO_CONFIG_INT(InfAntiAirMineDamage, inf_anti_airmine_damage, 1, 0, 100, CFGFLAG_SERVER, "Damage of sciogist anti-air mine")
+MACRO_CONFIG_INT(InfElasticHoleMinimalKills, inf_elastic_hole_minimal_kills, 6, 0, 30, CFGFLAG_SERVER, "Minimal number of kills before elastic hole become available")
+MACRO_CONFIG_INT(InfElasticHoleRadius, inf_elastic_hole_radius, 150, 0, 200, CFGFLAG_SERVER, "Radius of elastic holes")
+MACRO_CONFIG_INT(InfElasticHoleLifeSpan, inf_elastic_hole_life_span, 20, 0, 100, CFGFLAG_SERVER, "Elastic hole life span")
+MACRO_CONFIG_INT(InfElasticHoleProbability, inf_elastic_hole_probability, 10, 0, 100, CFGFLAG_SERVER, "Probability of super weapon being available after MinimalKill requirement")
+
+// Catapult class config
+MACRO_CONFIG_INT(InfElasticEntityRadius, inf_elastic_entity_radius, 46, 0, 200, CFGFLAG_SERVER, "Radius of elastic entities")
+MACRO_CONFIG_INT(InfElasticEntityLifeSpan, inf_elastic_entity_life_span, 5, 0, 100, CFGFLAG_SERVER, "Elastic entity life span")
+MACRO_CONFIG_INT(InfElasticEntityCheckNum, inf_elastic_entity_check_num, 6, 0, 10, CFGFLAG_SERVER, "Elastic entity bounce limit")
+MACRO_CONFIG_INT(InfElasticEntityDamage, inf_elastic_entity_damage, 15, 0, 100, CFGFLAG_SERVER, "Damage of elastic entities")
+MACRO_CONFIG_INT(InfElasticGrenadeLifeSpan, inf_elastic_grenade_life_span, 2, 0, 100, CFGFLAG_SERVER, "Elastic grenade life span")
+MACRO_CONFIG_INT(InfElasticGrenadeCheckNum, inf_elastic_grenade_check_num, 3, 0, 10, CFGFLAG_SERVER, "Elastic grenade bounce limit")
+
+// Reviver class config
+MACRO_CONFIG_INT(InfReviverGrenadeLifeSpan, inf_reviver_grenade_life_span, 5, 0, 100, CFGFLAG_SERVER, "Reviver grenade life span")
+MACRO_CONFIG_INT(InfReviverGrenadeSlowTime, inf_reviver_grenade_slow_time, 4, 0, 100, CFGFLAG_SERVER, "Reviver grenade slow time")
+MACRO_CONFIG_INT(InfHealBoomMinimalKills, inf_heal_boom_minimal_kills, 8, 0, 30, CFGFLAG_SERVER, "Minimal number of kills before heal boom become available")
+MACRO_CONFIG_INT(InfHealBoomRadius, inf_heal_boom_radius, 128, 0, 200, CFGFLAG_SERVER, "Radius of heal booms")
+MACRO_CONFIG_INT(InfHealBoomLifeSpan, inf_heal_boom_life_span, 10, 0, 100, CFGFLAG_SERVER, "Heal boom life span")
+MACRO_CONFIG_INT(InfHealBoomMaxHeal, inf_heal_boom_max_heal, 3, 1, 10, CFGFLAG_SERVER, "Max heal of heal booms")
+MACRO_CONFIG_INT(InfHealBoomProbability, inf_heal_boom_probability, 20, 0, 100, CFGFLAG_SERVER, "Probability of super weapon being available after MinimalKill requirement")
+
+// Magician class config
+MACRO_CONFIG_INT(InfMagicianMagicTick, inf_magician_magic_tick, 250, 0, 1000, CFGFLAG_SERVER, "The duration of magician invisibility (in ticks)")
+
+// Slime class config
+MACRO_CONFIG_INT(InfSlimeReloadTime, inf_slime_reload_time, 180, 0, 10000, CFGFLAG_SERVER, "Slime reload time (in ticks)")
+MACRO_CONFIG_INT(InfSlimeDamage, inf_slime_damage, 2, 1, 10000, CFGFLAG_SERVER, "Damage taken by slime")
+
+// Freezer class config
+MACRO_CONFIG_INT(InfFreezerHookDamage, inf_freezer_hook_damage, 2, 1, 10000, CFGFLAG_SERVER, "Damage taken by freezer (hook)")
+MACRO_CONFIG_INT(InfFreezerReslowlyTime, inf_freezer_reslowly_time, 200, 0, 1000, CFGFLAG_SERVER, "Freezer hook slow motion cooldown (in ticks)")
+MACRO_CONFIG_INT(InfFreezeMineMinimalKills, inf_freeze_mine_minimal_kills, 3, 0, 30, CFGFLAG_SERVER, "Minimal number of kills before freeze mine become available")
+
+// Nightmare class config
+MACRO_CONFIG_INT(InfNightmareHookDamage, inf_nightmare_hook_damage, 2, 1, 10000, CFGFLAG_SERVER, "Damage taken by nightmare (hook)")
+MACRO_CONFIG_INT(InfNightmareEffectDuration, inf_nightmare_effect_duration, 30, 0, 100, CFGFLAG_SERVER, "Nightmare effect duration (in centi-seconds)")
+
 MACRO_CONFIG_INT(InfSurvivalInfectedSpawningDelay, inf_survival_infected_spawning_delay, 7, 0, 30, CFGFLAG_SERVER, "The number of seconds for humans to pull themselves together")
 
 MACRO_CONFIG_INT(InfMaxHiveHooks, inf_hive_hooks, 3, 0, 64, CFGFLAG_SERVER, "Max concurrent hooks per player for Survival rounds")

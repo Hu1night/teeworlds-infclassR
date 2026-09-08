@@ -18,6 +18,13 @@ enum PLAYERCLASS
 	PLAYERCLASS_SCIENTIST,
 	PLAYERCLASS_BIOLOGIST,
 	PLAYERCLASS_LOOPER,
+	PLAYERCLASS_ARTILLERY,
+	PLAYERCLASS_SCIOGIST,
+	PLAYERCLASS_CATAPULT,
+	PLAYERCLASS_POLICE,
+	PLAYERCLASS_REVIVER,
+	PLAYERCLASS_MAGICIAN,
+	PLAYERCLASS_DOCTOR,
 	END_HUMANCLASS,
 
 	START_INFECTEDCLASS,
@@ -34,6 +41,9 @@ enum PLAYERCLASS
 	PLAYERCLASS_UNDEAD,
 	PLAYERCLASS_TANK,
 	PLAYERCLASS_SPITTER,
+	PLAYERCLASS_SLIME,
+	PLAYERCLASS_FREEZER,
+	PLAYERCLASS_NIGHTMARE,
 	END_INFECTEDCLASS,
 };
 
@@ -92,6 +102,20 @@ const char *toString(EPlayerClass PlayerClass)
 		return "biologist";
 	case EPlayerClass::Looper:
 		return "looper";
+	case EPlayerClass::Artillery:
+		return "artillery";
+	case EPlayerClass::Sciogist:
+		return "sciogist";
+	case EPlayerClass::Catapult:
+		return "catapult";
+	case EPlayerClass::Police:
+		return "police";
+	case EPlayerClass::Reviver:
+		return "reviver";
+	case EPlayerClass::Magician:
+		return "magician";
+	case EPlayerClass::Doctor:
+		return "doctor";
 
 	case EPlayerClass::Smoker:
 		return "smoker";
@@ -119,6 +143,12 @@ const char *toString(EPlayerClass PlayerClass)
 		return "tank";
 	case EPlayerClass::Spitter:
 		return "spitter";
+	case EPlayerClass::Slime:
+		return "slime";
+	case EPlayerClass::Freezer:
+		return "freezer";
+	case EPlayerClass::Nightmare:
+		return "nightmare";
 
 	case EPlayerClass::Invalid:
 	case EPlayerClass::Count:

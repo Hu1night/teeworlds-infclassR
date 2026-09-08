@@ -31,6 +31,9 @@ int CRoundStatistics::CPlayerStats::OnScoreEvent(EScoreEvent EventType, EPlayerC
 	case EScoreEvent::KILL_UNDEAD:
 		Points = 50;
 		break;
+	case EScoreEvent::KILL_FREEZER:
+		Points = 30;
+		break;
 	case EScoreEvent::DESTROY_TURRET:
 		Points = 10;
 		break;

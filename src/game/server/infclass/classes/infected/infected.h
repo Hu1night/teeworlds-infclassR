@@ -51,12 +51,15 @@ public:
 	void OnSlimeEffect(int Owner, int Damage, float DamageInterval) override;
 	void OnFloatingPointCollected(int Points) override;
 	void OnLaserWall();
+	void OnFreezeMineExploded();
 
 	float GetGhoulPercent() const override;
 	void IncreaseGhoulLevel(int Diff);
 	int GetGhoulLevel() const;
 
 	bool FindWitchSpawnPosition(vec2 &Position) const;
+
+	void CheckFreezeMineAccess();
 
 	void PrepareToDie(DeathContext *pContext) override;
 
@@ -72,6 +75,7 @@ protected:
 
 	void GhostPreCoreTick();
 	void SpiderPreCoreTick();
+	void NightmarePreCoreTick();
 	bool HasDrainingHook() const;
 	bool HasHumansNearby();
 	void ResetInvisibility();
@@ -87,6 +91,10 @@ protected:
 	bool m_VoodooAboutToDie = false;
 
 	bool m_HookOnTheLimit = false;
+
+	int m_ReloadSlimeTick = 0;
+	int m_ReslowlyTick = 0;
+	bool m_HasFreezeMine = false;
 };
 
 #endif // GAME_SERVER_INFCLASS_CLASSES_INFECTED_H

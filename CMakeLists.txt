@@ -915,6 +915,14 @@ set_glob(GAME_SERVER GLOB_RECURSE src/game/server
   infclass/death_context.h
   infclass/debug-bot-player.cpp
   infclass/debug-bot-player.h
+  infclass/entities/anti-airmine.cpp
+  infclass/entities/anti-airmine.h
+  infclass/entities/artillery-grenade.cpp
+  infclass/entities/artillery-grenade.h
+  infclass/entities/artillery-laser.cpp
+  infclass/entities/artillery-laser.h
+  infclass/entities/artillery-projectile.cpp
+  infclass/entities/artillery-projectile.h
   infclass/entities/biologist-laser.cpp
   infclass/entities/biologist-laser.h
   infclass/entities/biologist-mine.cpp
@@ -923,14 +931,26 @@ set_glob(GAME_SERVER GLOB_RECURSE src/game/server
   infclass/entities/blinding-laser.h
   infclass/entities/bouncing-bullet.cpp
   infclass/entities/bouncing-bullet.h
+  infclass/entities/catapult-laser.cpp
+  infclass/entities/catapult-laser.h
   infclass/entities/control-point.cpp
   infclass/entities/control-point.h
+  infclass/entities/elastic-entity.cpp
+  infclass/entities/elastic-entity.h
+  infclass/entities/elastic-grenade.cpp
+  infclass/entities/elastic-grenade.h
+  infclass/entities/elastic-hole.cpp
+  infclass/entities/elastic-hole.h
   infclass/entities/engineer-wall.cpp
   infclass/entities/engineer-wall.h
   infclass/entities/flyingpoint.cpp
   infclass/entities/flyingpoint.h
+  infclass/entities/freeze-mine.cpp
+  infclass/entities/freeze-mine.h
   infclass/entities/growingexplosion.cpp
   infclass/entities/growingexplosion.h
+  infclass/entities/heal-boom.cpp
+  infclass/entities/heal-boom.h
   infclass/entities/healing_particle.cpp
   infclass/entities/healing_particle.h
   infclass/entities/hero-flag.cpp
@@ -961,14 +981,26 @@ set_glob(GAME_SERVER GLOB_RECURSE src/game/server
   infclass/entities/merc-laser.h
   infclass/entities/plasma.cpp
   infclass/entities/plasma.h
+  infclass/entities/police-laser.cpp
+  infclass/entities/police-laser.h
+  infclass/entities/police-shield.cpp
+  infclass/entities/police-shield.h
   infclass/entities/portal.cpp
   infclass/entities/portal.h
+  infclass/entities/reviver-laser.cpp
+  infclass/entities/reviver-laser.h
+  infclass/entities/reviver-grenade.cpp
+  infclass/entities/reviver-grenade.h
   infclass/entities/scatter-grenade.cpp
   infclass/entities/scatter-grenade.h
   infclass/entities/scientist-laser.cpp
   infclass/entities/scientist-laser.h
   infclass/entities/scientist-mine.cpp
   infclass/entities/scientist-mine.h
+  infclass/entities/sciogist-grenade.cpp
+  infclass/entities/sciogist-grenade.h
+  infclass/entities/slime-entity.cpp
+  infclass/entities/slime-entity.h
   infclass/entities/slug-slime.cpp
   infclass/entities/slug-slime.h
   infclass/entities/soldier-bomb.cpp
